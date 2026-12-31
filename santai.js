@@ -174,8 +174,36 @@ const LAKI = /\b(andrew|brian|guy|christopher|eric|roger|steffan|davis|jason|ton
 const nilai = v => (/natural|neural|premium|enhanced/i.test(v.name) ? 6 : 0) + (/google/i.test(v.name) ? 2 : 0) + (LAKI.test(v.name) ? 5 : 0) - (PEREMPUAN.test(v.name) ? 4 : 0) + (/^en[-_]US/i.test(v.lang) ? 2 : /^en[-_]GB/i.test(v.lang) ? 1 : 0) - (/compact|espeak|novelty/i.test(v.name) ? 5 : 0);
 const muatSuara = () => { try { const V = [...syn.getVoices()].sort((a, b) => nilai(b) - nilai(a)); suara = V.filter(v => /^en([-_]|$)/i.test(v.lang)); suaraId = V.filter(v => /^(id|in)([-_]|$)/i.test(v.lang)); } catch {} };
 if (syn) { muatSuara(); syn.addEventListener?.('voiceschanged', muatSuara); }
+/* suara Arif saat ngobrol langsung: rekaman dulu, lalu suara Gemini kalau ada kuncinya, terakhir suara perangkat */
+const arif = new Audio(), KLIP = window.SUARA_ARIF || {}, TTS = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts']; let awanLibur = 0; arif.preload = 'auto';
+const wav = (b64, hz) => { const d = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); if (d[0] === 82 && d[1] === 73) return new Blob([d], { type: 'audio/wav' }); const k = new DataView(new ArrayBuffer(44)), t = (o, x) => [...x].forEach((c, i) => k.setUint8(o + i, c.charCodeAt(0))); t(0, 'RIFF'); k.setUint32(4, 36 + d.length, true); t(8, 'WAVEfmt '); k.setUint32(16, 16, true); k.setUint16(20, 1, true); k.setUint16(22, 1, true); k.setUint32(24, hz, true); k.setUint32(28, hz * 2, true); k.setUint16(32, 2, true); k.setUint16(34, 16, true); t(36, 'data'); k.setUint32(40, d.length, true); return new Blob([k, d], { type: 'audio/wav' }); };
+async function suaraAwan(teks) {
+  const ctl = new AbortController(), jam = setTimeout(() => ctl.abort(), 9000);
+  try {
+    for (const m of TTS) try {
+      const j = await kirim(`${A.proxy.replace(/\/+$/, '') || 'https://generativelanguage.googleapis.com'}/v1beta/models/${m}:generateContent`, A.kunci ? { 'x-goog-api-key': A.kunci } : {}, { contents: [{ role: 'user', parts: [{ text: 'Say this as a cheerful, energetic Indonesian man chatting with a close friend: ' + teks }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Puck' } } } } }, ctl.signal);
+      const x = larik(j.candidates?.[0]?.content?.parts).find(p => p.inlineData?.data)?.inlineData; if (!x) throw galat('kosong');
+      return URL.createObjectURL(/L16|pcm|wav/i.test(x.mimeType || 'pcm') ? wav(x.data, +/rate=(\d+)/.exec(x.mimeType)?.[1] || 24000) : new Blob([Uint8Array.from(atob(x.data), c => c.charCodeAt(0))], { type: x.mimeType }));
+    } catch (e) { if (e?.kode !== 'model') throw e; }
+    throw galat('model');
+  } finally { clearTimeout(jam); }
+}
+function ucapArif(isi, L) {
+  const teks = isi.map(x => x[1]).join(' '), klip = KLIP[teks.replace(/\s+/g, ' ')], bisaAwan = A.ai === 'gemini' && siapAI() && Date.now() > awanLibur;
+  if (!A.otomatis || !klip && !bisaAwan) return ucap(isi, L);
+  diam(); batalMic();
+  const tanda = diputar = {}, kata = isi.flatMap(([, t], i) => [...t.matchAll(/\S+/g)].map(m => [i, m.index, m[0].length + 1.5])), total = kata.reduce((n, k) => n + k[2], 0);
+  let kini = -1, url = '', jaga = 0;
+  const buang = () => { clearTimeout(jaga); url && URL.revokeObjectURL(url); url = ''; }, gagal = () => { if (diputar !== tanda) return buang(); buang(); diputar = null; ucap(isi, L); };
+  const waktu = i => klip ? klip[1][i] : kata.slice(0, i).reduce((n, k) => n + k[2], 0) / total * (arif.duration || 1e9);
+  const ikut = () => { if (diputar !== tanda) return buang(); while (kini + 1 < kata.length && waktu(kini + 1) <= arif.currentTime + .04) { const k = kata[++kini]; if (!kini || kata[kini - 1][0] !== k[0]) L.mulai(k[0]); L.kata(k[0], k[1]); } requestAnimationFrame(ikut); };
+  const putar = src => { arif.onended = () => { if (diputar !== tanda) return; buang(); diputar = null; L.selesai(); }; arif.onerror = gagal; arif.src = src; arif.playbackRate = A.laju || 1; clearTimeout(jaga); jaga = setTimeout(() => { if (diputar === tanda && !arif.currentTime) { arif.pause(); gagal(); } }, 6000); arif.play().then(() => { if (diputar === tanda) { L.main?.(); ikut(); } }, gagal); };
+  if (klip) return putar(`snd/arif/${klip[0]}.mp3`);
+  L.tunggu?.();
+  suaraAwan(teks).then(u => { url = u; if (diputar === tanda) putar(u); else buang(); }, () => { awanLibur = Date.now() + 6e5; gagal(); });
+}
 const laju = () => A.laju || RITME[(sesi || A).ritme].r;
-function diam() { diputar = null; try { syn?.cancel(); } catch {} document.querySelectorAll('.bicara').forEach(e => e.classList.remove('bicara')); }
+function diam() { diputar = null; try { arif.pause(); } catch {} try { syn?.cancel(); } catch {} document.querySelectorAll('.bicara').forEach(e => e.classList.remove('bicara')); }
 /* isi: kalimat Inggris, atau urutan [['id', teks], ['en', teks]] yang dibacakan bergantian dengan dua suara */
 function ucap(isi, L) {
   if (!L && !syn || !window.SpeechSynthesisUtterance) return pesan('Browser ini belum punya suara. Teksnya tetap bisa dibaca.');
@@ -187,7 +215,7 @@ function ucap(isi, L) {
     const u = new SpeechSynthesisUtterance(t), v = b === 'en' ? suara.find(x => x.voiceURI === A.suara) || suara[0] : suaraId.find(x => x.voiceURI === A.suaraId) || suaraId[0];
     if (v) u.voice = v;
     u.lang = v ? v.lang.replace('_', '-') : b === 'en' ? 'en-US' : 'id-ID';
-    u.rate = b === 'en' ? laju() : Math.max(.9, laju()); // yang diperlambat terutama bahasa Inggrisnya
+    u.rate = L && !A.laju ? 1.08 : b === 'en' ? laju() : Math.max(.9, laju()); u.pitch = v && LAKI.test(v.name) ? L ? 1.08 : 1 : .72; // yang diperlambat terutama bahasa Inggrisnya
     u.onstart = () => { if (diputar !== daftar) return; L?.mulai(i); clearTimeout(jaga); jaga = setTimeout(() => { if (diputar === daftar && L) { try { syn.cancel(); } catch {} tamat(); } }, 5000 + t.length * 130 / u.rate); };
     u.onboundary = e => { if (diputar === daftar && e.name !== 'sentence') L?.kata(i, e.charIndex); };
     if (i === semua.length - 1) u.onend = tamat;
@@ -466,7 +494,7 @@ function pengaturan() {
     kolom('suara', 'Suara bahasa Inggris', sv, 'Pilihan suara tergantung HP atau laptopmu.'),
     h('p', { class: 'bantu' }, 'Isi obrolan dikirim ke layanan AI yang kamu pilih. Suara mikrofon diolah oleh pengenal suara browser. Jangan ceritakan data rahasia.'),
     hasil,
-    h('div', { class: 'dua' },
+    h('p', { class: 'bantu' }, 'Rekaman suara Arif: elevenlabs.io'), h('div', { class: 'dua' },
       h('button', { type: 'button', class: 'btn', onclick: async e => { const o = ambil(), s = cek(o) || (!o.kunci && !o.proxy ? 'Isi kunci API atau URL proxy dulu.' : ''); if (s) { hasil.textContent = s; return; } const b = e.currentTarget; b.disabled = true; hasil.textContent = 'Mencoba…'; uji = new AbortController(); try { const d = rapiObrol(urai(await mintaAI(sistem({ ritme: 'pelan', topik: 'bebas' }), [{ role: 'user', text: 'Hello!' }], SKEMA.obrol, uji, o))); hasil.textContent = d ? 'Tersambung. Jangan lupa tekan Simpan.' : 'Tersambung, tapi jawabannya tidak terbaca. Coba model lain.'; } catch (x) { hasil.textContent = x instanceof Galat ? x.message : 'Belum berhasil. Coba lagi.'; } b.disabled = false; } }, 'Tes koneksi'),
       h('button', { type: 'button', class: 'btn go', onclick: () => { const o = ambil(), s = cek(o); if (s) { hasil.textContent = s; return; } A = bersih({ ...A, ...o }); if (simpanA()) pesan('Pengaturan tersimpan.'); tutup(); if (layar === 'awal') awal(); } }, 'Simpan')),
     A.kunci ? h('button', { type: 'button', class: 'btn quiet penuh', onclick: () => { A.kunci = ''; simpanA(); pesan('Kunci API dihapus dari browser ini.'); tutup(); if (layar === 'awal') awal(); } }, 'Hapus kunci API') : null);
@@ -578,8 +606,10 @@ function ucapL(m, lanjut) {
   const kata = P.map(([b, t]) => { let i = 0; return t.split(/(\s+)/).map(w => { const e = h('span', { class: b === 'en' ? 'ing' : '', lang: b === 'en' ? 'en' : 'id' }, w); e.dataset.i = i; i += w.length; return e; }); });
   k.replaceChildren(...P.map(([b], i) => h('span', { class: 'ptg' }, kata[i], ' ')));
   const p = m.frasa; if (p) $('#frasaL').append(h('div', { class: 'kutip' }, h('span', { class: 'en', lang: 'en' }, p.en, p.id ? h('small', {}, p.id) : null), tombolSimpan(p)));
-  ucap(P, {
-    mulai: i => { [...k.children].forEach((e, j) => e.classList.toggle('on', j <= i)); },
+  ucapArif(P, {
+    tunggu: () => { statusL('pikir'); rautL('mikir'); },
+    main: () => { statusL('bicara'); rautL(m.mood || 'biasa', true); },
+    mulai: i => { if ($('.panggung')?.dataset.st === 'pikir') { statusL('bicara'); rautL(m.mood || 'biasa', true); } [...k.children].forEach((e, j) => e.classList.toggle('on', j <= i)); },
     kata: (i, c) => { for (const e of k.querySelectorAll('.kini')) e.classList.remove('kini'); kata[i].findLast(e => +e.dataset.i <= c)?.classList.add('kini'); },
     selesai: () => { if (layar !== 'live' || sesi.log.findLast(x => x.r === 'a') !== m) return; for (const e of k.children) e.classList.add('on'); for (const e of k.querySelectorAll('.kini')) e.classList.remove('kini'); if (lanjut) lanjut(); else if (m.tutup) { statusL('jeda'); rautL('senang'); $('#ketL').textContent = 'Selesai. Lihat rangkumannya, yuk.'; setTimeout(() => { if (layar === 'live' && sesi.log.at(-1) === m) akhiri(); }, 1600); } else simakL(); },
   });
