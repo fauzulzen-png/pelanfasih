@@ -159,3 +159,12 @@
 @media (min-width:700px){.santai #panel{align-items:center}.santai .lembar{border-radius:28px}}
 @media (max-height:680px){.santai .sapa img{width:72px;height:72px;border-radius:22px}.santai .ritme{min-height:64px}}
 @media (prefers-reduced-motion:reduce){.santai .mic.on,.santai .coba.on{animation:none;box-shadow:0 0 0 6px color-mix(in srgb,var(--ambertx) 40%,transparent)}.santai summary::after{transition:none}.santai .wajah img,.santai .riak{animation:none!important}.santai [data-st=dengar] .riak{opacity:.7}}
+
+/* 100 tanya jawab */
+.santai .seratus .kepala{display:flex;justify-content:space-between;align-items:baseline}.santai .seratus .kepala b{font-size:21px;font-weight:500}
+.santai .seratus .batang{height:10px;border-radius:5px;margin:0 0 10px}.santai .seratus .batang i{border-radius:5px}
+.santai .temaS{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.santai .temaS .ritme{min-height:62px}.santai .temaS .ritme b{font-size:17px}
+.santai #pilihL{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:18px 0 14px}
+.santai #pilihL:empty{display:none}.santai #pilihL .btn{white-space:normal;min-height:52px;padding:8px 20px;font-size:18px;line-height:1.2}
+.santai .utama small{display:block}

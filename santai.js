@@ -188,17 +188,18 @@ async function suaraAwan(teks) {
     throw galat('model');
   } finally { clearTimeout(jam); }
 }
-function ucapArif(isi, L) {
-  const teks = isi.map(x => x[1]).join(' '), klip = KLIP[teks.replace(/\s+/g, ' ')], bisaAwan = A.ai === 'gemini' && siapAI() && Date.now() > awanLibur;
-  if (!A.otomatis || !klip && !bisaAwan) return ucap(isi, L);
+const klipUntuk = isi => { const satu = KLIP[isi.map(x => x[1]).join(' ').replace(/\s+/g, ' ')], pisah = isi.map(x => KLIP[x[1]]); return satu ? [satu] : pisah.every(Boolean) ? pisah : null; };
+function ucapArif(isi, L, paksa) {
+  const teks = isi.map(x => x[1]).join(' '), klip = klipUntuk(isi), bisaAwan = A.ai === 'gemini' && siapAI() && Date.now() > awanLibur;
+  if (!paksa && !A.otomatis || !klip && !bisaAwan) return ucap(isi, L);
   diam(); batalMic();
   const tanda = diputar = {}, kata = isi.flatMap(([, t], i) => [...t.matchAll(/\S+/g)].map(m => [i, m.index, m[0].length + 1.5])), total = kata.reduce((n, k) => n + k[2], 0);
-  let kini = -1, url = '', jaga = 0;
+  let kini = -1, url = '', jaga = 0, ke = 0, awal = 0; // ke: klip yang sedang diputar, awal: nomor kata pertamanya
   const buang = () => { clearTimeout(jaga); url && URL.revokeObjectURL(url); url = ''; }, gagal = () => { if (diputar !== tanda) return buang(); buang(); diputar = null; ucap(isi, L); };
-  const waktu = i => klip ? klip[1][i] : kata.slice(0, i).reduce((n, k) => n + k[2], 0) / total * (arif.duration || 1e9);
-  const ikut = () => { if (diputar !== tanda) return buang(); while (kini + 1 < kata.length && waktu(kini + 1) <= arif.currentTime + .04) { const k = kata[++kini]; if (!kini || kata[kini - 1][0] !== k[0]) L.mulai(k[0]); L.kata(k[0], k[1]); } requestAnimationFrame(ikut); };
-  const putar = src => { arif.onended = () => { if (diputar !== tanda) return; buang(); diputar = null; L.selesai(); }; arif.onerror = gagal; arif.src = src; arif.playbackRate = A.laju || 1; clearTimeout(jaga); jaga = setTimeout(() => { if (diputar === tanda && !arif.currentTime) { arif.pause(); gagal(); } }, 6000); arif.play().then(() => { if (diputar === tanda) { L.main?.(); ikut(); } }, gagal); };
-  if (klip) return putar(`snd/arif/${klip[0]}.mp3`);
+  const waktu = i => klip ? klip[ke][1][i - awal] ?? 1e9 : kata.slice(0, i).reduce((n, k) => n + k[2], 0) / total * (arif.duration || 1e9);
+  const ikut = () => { if (diputar !== tanda) return buang(); if (klip) gerakMulut(+(klip[ke][2] || '')[arif.currentTime / .06 | 0] > 2); while (kini + 1 < kata.length && waktu(kini + 1) <= arif.currentTime + .04) { const k = kata[++kini]; if (!kini || kata[kini - 1][0] !== k[0]) L.mulai(k[0]); L.kata(k[0], k[1]); } requestAnimationFrame(ikut); };
+  const putar = src => { arif.onended = () => { if (diputar !== tanda) return; if (klip && ke + 1 < klip.length) { awal += klip[ke][1].length; ke++; return putar(`snd/arif/${klip[ke][0]}.mp3`); } buang(); diputar = null; L.selesai(); }; arif.onerror = gagal; arif.src = src; arif.playbackRate = A.laju || 1; clearTimeout(jaga); jaga = setTimeout(() => { if (diputar === tanda && !arif.currentTime) { arif.pause(); gagal(); } }, 6000); arif.play().then(() => { if (diputar === tanda && !ke) { L.main?.(!!klip); ikut(); } }, gagal); };
+  if (klip) return putar(`snd/arif/${klip[0][0]}.mp3`);
   L.tunggu?.();
   suaraAwan(teks).then(u => { url = u; if (diputar === tanda) putar(u); else buang(); }, () => { awanLibur = Date.now() + 6e5; gagal(); });
 }
@@ -206,6 +207,7 @@ const laju = () => A.laju || RITME[(sesi || A).ritme].r;
 function diam() { diputar = null; try { arif.pause(); } catch {} try { syn?.cancel(); } catch {} document.querySelectorAll('.bicara').forEach(e => e.classList.remove('bicara')); }
 /* isi: kalimat Inggris, atau urutan [['id', teks], ['en', teks]] yang dibacakan bergantian dengan dua suara */
 function ucap(isi, L) {
+  if (!L && typeof isi === 'string' && KLIP[isi]) return ucapArif([['en', isi]], { mulai() {}, kata() {}, selesai() {} }, true);
   if (!L && !syn || !window.SpeechSynthesisUtterance) return pesan('Browser ini belum punya suara. Teksnya tetap bisa dibaca.');
   diam(); batalMic();
   if (L && (!syn || !window.SpeechSynthesisUtterance || !A.otomatis)) return bacaDiam(isi, L);
@@ -334,8 +336,8 @@ const pilih = (induk, b) => { for (const x of induk.children) x.setAttribute('ar
 /* ---------- obrolan ---------- */
 function rapiSesi(s) {
   if (!s || s.v !== 2 || !RITME[s.ritme] || !(s.live ? NAMA_L[s.topik] : TOPIK[s.topik] || s.topik === 'sendiri' && str(s.sendiri)) || !Array.isArray(s.log)) return null;
-  const log = s.log.map(m => m?.r === 'u' ? (str(m.t) ? { r: 'u', t: str(m.t) } : null) : rapiObrol(m?.d) ? { r: 'a', d: rapiObrol(m.d), contoh: str(m.contoh), latih: str(m.latih), ...(m.d.say ? { mood: str(m.mood), dengar: m.dengar === 'en' ? 'en' : 'id', frasa: m.frasa && str(m.frasa.en) ? { en: str(m.frasa.en), id: str(m.frasa.id) } : null, tutup: !!m.tutup } : {}) } : null).filter(Boolean);
-  return log.some(m => m.r === 'u') ? { v: 2, lvl: LEVEL[s.lvl] ? s.lvl : '', ritme: s.ritme, topik: s.topik, sendiri: str(s.sendiri), demo: !!s.demo, live: !!s.live, n: +s.n || 0, log } : null;
+  const log = s.log.map(m => m?.r === 'u' ? (str(m.t) ? { r: 'u', t: str(m.t) } : null) : rapiObrol(m?.d) ? { r: 'a', d: rapiObrol(m.d), contoh: str(m.contoh), latih: str(m.latih), ...(m.d.say ? { mood: str(m.mood), dengar: m.dengar === 'en' ? 'en' : 'id', frasa: m.frasa && str(m.frasa.en) ? { en: str(m.frasa.en), id: str(m.frasa.id) } : null, tutup: !!m.tutup, sahut: !!m.sahut } : {}) } : null).filter(Boolean);
+  return log.some(m => m.r === 'u') ? { v: 2, lvl: LEVEL[s.lvl] ? s.lvl : '', ritme: s.ritme, topik: s.topik, sendiri: str(s.sendiri), demo: !!s.demo, live: !!s.live, n: +s.n || 0, log, ...(rapiSeri(s.seri) ? { seri: rapiSeri(s.seri), judul: str(s.judul), hasil: s.hasil && typeof s.hasil === 'object' ? s.hasil : {} } : {}) } : null;
 }
 const simpanSesi = () => tulis('sesi', sesi);
 function mulai(demo) {
@@ -434,6 +436,7 @@ function rangkumLokal(s) { // cadangan jujur dari catatan yang benar-benar ada d
 }
 async function akhiri() {
   const s = sesi; if (sibuk) return; batalMic(); diam();
+  if (s.seri && Object.keys(s.hasil).length) return hasilS();
   if (!s.log.some(m => m.r === 'u')) return pesan('Jawab sekali dulu, baru ada yang bisa dirangkum.');
   if (s.demo && s.live) return layarRangkum(rangkumLokal(s), '');
   if (s.demo) return layarRangkum(rapiRangkum(DEMO.rangkum), 'Ini rangkuman contoh dari Mode Demo, bukan penilaian atas jawabanmu.');
@@ -539,6 +542,59 @@ const COBA_L = [
 ];
 const TUTUP_L = 'Segitu dulu, ya. Kamu sudah pakai empat kalimat baru sambil ngobrol. [[See you!]]';
 
+/* ---------- 100 tanya jawab: jawab dengan suara atau ketuk ---------- */
+const SERI = (window.SERATUS || []).flatMap(([k, , L], t) => L.map((q, i) => ({ no: t * 10 + i, tema: k, jenis: q[0], say: q[1], p: [q[2], q[3]], lain: q[4] || [], opsi: q[0] === 'bebas' ? null : q[5] || null, contoh: q[0] === 'bebas' ? q[5] : null }))), SAHUT = window.SAHUT || {};
+const NAMA_S = Object.fromEntries((window.SERATUS || []).map(x => [x[0], x[1]])), nilaiS = () => { const o = baca('seratus', null), b = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {}; return { pas: b(o?.pas), belum: b(o?.belum) }; };
+const micSoal = q => q.jenis === 'dengar' || q.jenis === 'cek' ? 'id' : 'en';
+const naskah = s => s.seri ? s.seri.map(n => ({ ...SERI[n], mood: ['tebak', 'isi', 'cek'].includes(SERI[n].jenis) ? 'mikir' : SERI[n].jenis === 'situasi' ? 'biasa' : 'senang' })) : COBA_L;
+const rapiSeri = L => Array.isArray(L) && L.length && L.every(n => SERI[n]) ? L.map(Number) : null;
+function periksaSoal(q, kata) {
+  if (q.jenis === 'bebas') return { pas: true };
+  const cek = q.jenis === 'cek' ? kata.replace(/\b(benar|bener|true|correct|right)\b/gi, 'betul').replace(/\b(keliru|false|wrong)\b/gi, 'salah') : kata;
+  if (q.opsi) {
+    const N = q.opsi.map(o => [cocok(o, cek).pas, kataDari(o).length]), i = N.reduce((b, x, k) => x[0] > N[b][0] || x[0] === N[b][0] && x[1] > N[b][1] ? k : b, 0);
+    return { pas: i === 0 && N[0][0] >= .5 };
+  }
+  const n = cocok(q.p[0], kata).pas;
+  return { pas: Math.max(n, ...q.lain.map(j => cocok(j, kata).pas)) >= .75, skor: n };
+}
+function mulaiS(tema) {
+  try { syn?.resume(); } catch {}
+  const N = nilaiS(), bobot = q => N.belum[q.no] ? 0 : N.pas[q.no] ? 2 : 1;
+  const L = tema ? SERI.filter(q => q.tema === tema) : acak(SERI).sort((a, b) => bobot(a) - bobot(b)).slice(0, 10);
+  if (!tema) { const S = acak(L); L.length = 0; while (S.length) { const i = S.findIndex(q => q.jenis !== L.at(-1)?.jenis); L.push(...S.splice(Math.max(0, i), 1)); } } // jenis soal berselang-seling
+  sesi = { v: 2, live: true, lvl: '', ritme: A.ritme, topik: 'bebas', sendiri: '', demo: true, seri: L.map(q => q.no), judul: tema || 'acak', hasil: {}, n: 0, log: [] };
+  const q = naskah(sesi)[0]; sesi.log.push({ r: 'a', d: rapiObrol({ reply: q.say, say: q.say }), mood: q.mood, dengar: micSoal(q) }); layarL();
+}
+function kartuS() {
+  if (!SERI.length) return null;
+  const N = nilaiS(), n = Object.keys(N.pas).length, ulang = Object.keys(N.belum).length;
+  return h('section', { class: 'kartu seratus' }, h('div', { class: 'kepala' }, h('h2', {}, '100 Tanya Jawab'), h('b', {}, `${n}/100`)), h('div', { class: 'batang', role: 'progressbar', 'aria-label': 'Soal yang sudah pas', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': n }, h('i', { style: `width:${n}%` })),
+    h('p', { class: 'mut kecilkan' }, ulang ? `${ulang} soal yang belum pas akan muncul lebih dulu.` : 'Tebak, tirukan, pilih, dan jawab bebas. Bisa bicara, bisa ketuk.'),
+    h('button', { type: 'button', class: siapAI() ? 'btn penuh' : 'btn go penuh', id: 'acakS', onclick: () => mulaiS('') }, ic('play'), 'Main 10 soal acak'),
+    h('div', { class: 'temaS' }, window.SERATUS.map(([k, t], i) => { const x = SERI.slice(i * 10, i * 10 + 10).filter(q => N.pas[q.no]).length; return h('button', { type: 'button', class: 'ritme', onclick: () => mulaiS(k) }, h('b', {}, t), h('small', {}, x === 10 ? 'Tuntas' : `${x} dari 10`)); })));
+}
+/* tombol jawaban di bawah ucapan Arif */
+function pilihanL() {
+  const t = $('#pilihL'), s = sesi; if (!t) return; t.replaceChildren();
+  if (!s.seri || s.log.at(-1).r !== 'a' || !sudahTanya(s) || s.log.at(-1).tutup) return;
+  const q = naskah(s)[s.n], tombol = o => h('button', { type: 'button', class: 'btn', lang: micSoal(q), onclick: () => jawabS(o) }, o);
+  if (q.opsi) t.append(...(q.jenis === 'cek' ? [...q.opsi].sort() : acak(q.opsi)).map(tombol));
+  else { const bantu = q.jenis === 'bebas' ? larik(q.contoh) : [q.p[0]]; if (!SR) t.append(...bantu.map(tombol)); else t.append(h('button', { type: 'button', class: 'btn quiet', onclick: e => e.currentTarget.replaceWith(...bantu.map(tombol)) }, ic('lightbulb'), 'Bantu aku')); }
+}
+function jawabS(t) { if (sibuk || layar !== 'live') return; diam(); batalMic(); $('#kataku').textContent = t; sesi.log.push({ r: 'u', t }); simpanSesi(); balasL(); }
+function hasilS() {
+  const s = sesi, unik = [...new Set(s.seri)].filter(n => n in s.hasil), pas = unik.filter(n => s.hasil[n] === 1), belum = unik.filter(n => s.hasil[n] !== 1), N = nilaiS(), total = Object.keys(N.pas).length;
+  const baris = n => { const [en, id] = SERI[n].p; return barisFrasa({ en, id }, tombolSimpan({ en, id })); }, urut = window.SERATUS.map(x => x[0]), lagi = urut.find((k, i) => SERI.slice(i * 10, i * 10 + 10).some(q => !N.pas[q.no]));
+  tulis('sesi', null);
+  pasangLayar('rangkum', [tombolIkon('arrow-left', 'Kembali', awal), judul('Hasil Main')], h('div', { class: 'isi' },
+    h('div', { class: 'sapa' }, h('img', { src: 'img/' + WAJAH.ketawa[1] + '.webp', alt: 'Arif' }), h('div', {}, h('h1', { class: 't2' }, `${pas.length} dari ${unik.length} pas`), h('p', { class: 'mut' }, `Total ${total} dari 100 soal sudah pas.`))),
+    belum.length ? h('section', { class: 'kartu' }, h('h2', {}, 'Coba ulangi yang ini'), h('ul', {}, belum.map(baris))) : null,
+    pas.length ? h('section', { class: 'kartu' }, h('h2', {}, 'Sudah kamu kuasai'), h('ul', {}, pas.map(baris))) : null,
+    h('div', { class: 'mulai' }, h('button', { type: 'button', class: 'btn go penuh', onclick: () => mulaiS('') }, 'Main 10 soal lagi'), lagi ? h('button', { type: 'button', class: 'btn penuh', onclick: () => mulaiS(lagi) }, 'Tema ' + NAMA_S[lagi]) : null, h('button', { type: 'button', class: 'btn penuh', onclick: awal }, 'Selesai'))));
+  $('#layar').focus();
+}
+
 function awalL() {
   const siap = siapAI(), lama = rapiSesi(baca('sesi', null)), nF = frasa().length;
   if (!NAMA_L[A.topikL]) A.topikL = 'bebas';
@@ -547,10 +603,12 @@ function awalL() {
     h('div', { class: 'isi' },
       h('div', { class: 'sapa' }, h('img', { src: MUKA, alt: 'Arif' }), h('div', {}, h('h1', { class: 't2' }, 'Ngobrol langsung, yuk'), h('p', { class: 'mut' }, 'Arif bicara, kamu jawab. Seperti telepon teman.'))),
       pilihMode(), siap ? h('fieldset', {}, h('legend', {}, 'Mau ngobrol soal apa?'), topik, infoLevel()) : null,
-      h('div', { class: 'mulai' }, SR ? h('button', { type: 'button', class: 'btn go penuh', onclick: () => mulaiL(!siap) }, ic('mic'), siap ? 'Mulai ngobrol' : 'Coba ngobrol 2 menit') : h('p', { class: 'info' }, 'Browser ini belum bisa mendengar suara. Buka halaman ini di Chrome, atau pilih Tulisan.'),
-        lama?.live && (!lama.demo || lama.n < COBA_L.length) && SR ? h('button', { type: 'button', class: 'btn penuh', onclick: () => { sesi = lama; layarL(); } }, 'Lanjutkan obrolan terakhir') : null,
+      siap ? null : kartuS(),
+      h('div', { class: 'mulai' }, SR ? h('button', { type: 'button', class: siap ? 'btn go penuh' : 'btn penuh', onclick: () => mulaiL(!siap) }, ic('mic'), siap ? 'Mulai ngobrol' : 'Coba ngobrol 2 menit') : h('p', { class: 'info' }, 'Browser ini belum bisa mendengar suara. Di 100 Tanya Jawab kamu tetap bisa menjawab dengan ketuk. Untuk bicara, buka di Chrome.'),
+        lama?.live && (!lama.demo || lama.n < naskah(lama).length) && (SR || lama.seri) ? h('button', { type: 'button', class: 'btn penuh', onclick: () => { sesi = lama; layarL(); } }, 'Lanjutkan obrolan terakhir') : null,
         nF ? h('button', { type: 'button', class: 'btn penuh', onclick: layarFrasa }, ic('bookmark-check'), `Buku Frasa (${nF})`) : null),
-      siap ? null : h('div', { class: 'info' }, 'Percobaan ini memakai naskah tetap, tapi jawabanmu sungguh didengar. Untuk ngobrol bebas apa saja, masukkan kunci API dulu. ', h('button', { type: 'button', onclick: pengaturan }, 'Buka pengaturan'))));
+      siap ? kartuS() : null,
+      siap ? null : h('div', { class: 'info' }, 'Latihan di atas memakai naskah tetap, tapi jawabanmu sungguh didengar. Untuk ngobrol bebas apa saja, masukkan kunci API dulu. ', h('button', { type: 'button', onclick: pengaturan }, 'Buka pengaturan'))));
 }
 function mulaiL(demo) {
   try { syn?.resume(); } catch {}
@@ -559,12 +617,12 @@ function mulaiL(demo) {
   sesi.log.push({ r: 'a', d: rapiObrol({ reply: say, say }), mood: demo ? COBA_L[0].mood : 'senang', dengar });
   layarL();
 }
-let mulut = null;
+let mulut = null, gerakMulut = () => {};
 function rautL(nama, bicara) {
   const w = $('.wajah'); clearInterval(mulut); if (!w) return;
   const [a, b] = WAJAH[nama] || WAJAH.biasa, tampil = id => { for (const g of w.querySelectorAll('img')) g.classList.toggle('on', g.dataset.id === id); };
-  w.dataset.raut = nama; tampil(a);
-  let n = 0; mulut = setInterval(() => { if (!w.isConnected) return clearInterval(mulut); n++; if (bicara) { if (a !== b) tampil(Math.random() < .55 ? b : a); } else if (nama === 'biasa' && n % 24 === 0) { tampil(KEDIP); setTimeout(() => w.dataset.raut === nama && tampil(a), 140); } }, 150);
+  w.dataset.raut = nama; tampil(a); gerakMulut = buka => { if (w.isConnected && a !== b) tampil(buka ? b : a); };
+  let n = 0; mulut = setInterval(() => { if (!w.isConnected) return clearInterval(mulut); n++; if (bicara) { if (a !== b && bicara !== 'klip') tampil(Math.random() < .55 ? b : a); } else if (nama === 'biasa' && n % 24 === 0) { tampil(KEDIP); setTimeout(() => w.dataset.raut === nama && tampil(a), 140); } }, 150);
 }
 const KET_L = { dengar: b => b === 'en' ? 'Mendengarkan… jawab pakai bahasa Inggris' : 'Mendengarkan… bicara saja', pikir: () => 'Arif lagi mikir…', bicara: () => 'Ketuk Arif kalau mau menyela', jeda: () => 'Ketuk Arif kalau sudah siap' };
 function statusL(st, bahasa) {
@@ -583,14 +641,14 @@ function layarL() {
       h('button', { type: 'button', class: 'wajah', onclick: ketukL }, h('i', { class: 'riak' }), h('i', { class: 'riak dua' }), ids.map(id => h('img', { src: `img/${id}.webp`, alt: '', 'data-id': id }))),
       h('div', { class: 'gelombang', 'aria-hidden': 'true' }, [1, 2, 3, 4, 5, 6, 7].map(() => h('i'))),
       h('p', { id: 'ketL', role: 'status' }),
-      h('div', { class: 'teksL' }, h('p', { id: 'kataku' }), h('p', { id: 'katanya', 'aria-live': 'polite' }), h('div', { id: 'frasaL' }))),
+      h('div', { class: 'teksL' }, h('p', { id: 'kataku' }), h('p', { id: 'katanya', 'aria-live': 'polite' }), h('div', { id: 'frasaL' }), h('div', { id: 'pilihL', role: 'group', 'aria-label': 'Pilihan jawaban' }))),
     h('div', { class: 'bawah kaki' }, h('button', { type: 'button', class: 'kecil', id: 'bahasaL', onclick: () => { const st = $('.panggung').dataset.st; bahasaL(dengarL() === 'en' ? 'id' : 'en'); if (st === 'dengar') { batalMic(); simakL(); } } }), h('button', { type: 'button', class: 'kecil', onclick: () => { if (sibuk) return; const x = sesi.log.findLast(y => y.r === 'a'); batalMic(); ucapL(x, sesi.demo && !sudahTanya(sesi) ? tanyaL : null); } }, ic('rotate-ccw'), 'Ulangi'), h('button', { type: 'button', class: 'kecil akhiri', id: 'akhiri', onclick: () => akhiri() }, ic('flag'), 'Selesai')));
   bahasaL(m.dengar || 'id'); rautL('biasa');
   if (s.log.at(-1).r === 'u') { $('#kataku').textContent = s.log.at(-1).t; balasL(); } else if (s.demo && !sudahTanya(s)) tanyaL(); else ucapL(m);
 }
 /* percobaan: menaruh pertanyaan berikutnya, atau penutup kalau sudah habis */
-const sudahTanya = s => { const m = s.log.findLast(x => x.r === 'a'); return m.tutup || m.d.say === COBA_L[s.n]?.say; };
-function tanyaL() { const s = sesi, L = COBA_L[s.n], say = L ? L.say : TUTUP_L, m = { r: 'a', d: rapiObrol({ reply: say, say }), mood: L?.mood || 'senang', dengar: 'en', tutup: !L }; s.log.push(m); simpanSesi(); bahasaL('en'); ucapL(m); }
+const sudahTanya = s => { const m = s.log.findLast(x => x.r === 'a'); return m.tutup || m.d.say === naskah(s)[s.n]?.say && !m.sahut; };
+function tanyaL() { const s = sesi, L = naskah(s)[s.n], say = L ? L.say : s.seri ? SAHUT.tutup[0][0] : TUTUP_L, b = L && s.seri ? micSoal(L) : 'en', m = { r: 'a', d: rapiObrol({ reply: say, say }), mood: L?.mood || (s.seri ? 'ketawa' : 'senang'), dengar: b, tutup: !L }; s.log.push(m); simpanSesi(); bahasaL(b); $('#kataku').textContent = ''; ucapL(m); }
 /* ketuk wajah: memotong, mengirim, atau mulai mendengar */
 function ketukL() {
   const st = $('.panggung')?.dataset.st;
@@ -603,12 +661,13 @@ const potongL = m => pecah(m.d.say || m.d.reply).reduce((P, [b, t]) => {
 }, []);
 function ucapL(m, lanjut) {
   const P = potongL(m), k = $('#katanya'); statusL('bicara'); rautL(m.mood || 'biasa', true); $('#frasaL').replaceChildren();
-  const kata = P.map(([b, t]) => { let i = 0; return t.split(/(\s+)/).map(w => { const e = h('span', { class: b === 'en' ? 'ing' : '', lang: b === 'en' ? 'en' : 'id' }, w); e.dataset.i = i; i += w.length; return e; }); });
+  const kata = P.map(([b, t]) => { let i = 0; return t.split(/(\s+)/).map(w => { const e = h('span', { class: b === 'en' ? 'ing' : '', lang: b === 'en' ? 'en' : 'id' }, w === 'hmm,' ? '____' : / hmm,/.test(t.slice(i + w.length - 1, i + w.length + 5)) ? w.replace(/,$/, '') : w); e.dataset.i = i; i += w.length; return e; }); });
   k.replaceChildren(...P.map(([b], i) => h('span', { class: 'ptg' }, kata[i], ' ')));
-  const p = m.frasa; if (p) $('#frasaL').append(h('div', { class: 'kutip' }, h('span', { class: 'en', lang: 'en' }, p.en, p.id ? h('small', {}, p.id) : null), tombolSimpan(p)));
+  const p = m.frasa; if (p) $('#frasaL').append(h('div', { class: 'kutip' }, h('span', { class: 'en', lang: 'en' }, p.en, p.id ? h('small', {}, p.id) : null, m.skor ? h('small', {}, `Terdengar ${m.skor}% cocok`) : null), tombolSimpan(p)));
+  pilihanL(); if (sesi.seri) $('.judul small').textContent = `${NAMA_S[sesi.judul] || 'Soal acak'} · ${Math.min(sesi.n + (m.sahut ? 0 : 1), sesi.seri.length)} dari ${sesi.seri.length}`;
   ucapArif(P, {
     tunggu: () => { statusL('pikir'); rautL('mikir'); },
-    main: () => { statusL('bicara'); rautL(m.mood || 'biasa', true); },
+    main: klip => { statusL('bicara'); rautL(m.mood || 'biasa', klip ? 'klip' : true); },
     mulai: i => { if ($('.panggung')?.dataset.st === 'pikir') { statusL('bicara'); rautL(m.mood || 'biasa', true); } [...k.children].forEach((e, j) => e.classList.toggle('on', j <= i)); },
     kata: (i, c) => { for (const e of k.querySelectorAll('.kini')) e.classList.remove('kini'); kata[i].findLast(e => +e.dataset.i <= c)?.classList.add('kini'); },
     selesai: () => { if (layar !== 'live' || sesi.log.findLast(x => x.r === 'a') !== m) return; for (const e of k.children) e.classList.add('on'); for (const e of k.querySelectorAll('.kini')) e.classList.remove('kini'); if (lanjut) lanjut(); else if (m.tutup) { statusL('jeda'); rautL('senang'); $('#ketL').textContent = 'Selesai. Lihat rangkumannya, yuk.'; setTimeout(() => { if (layar === 'live' && sesi.log.at(-1) === m) akhiri(); }, 1600); } else simakL(); },
@@ -617,7 +676,8 @@ function ucapL(m, lanjut) {
 /* mendengar sampai lawan bicara berhenti sebentar, lalu langsung dijawab */
 function simakL() {
   if (layar !== 'live' || document.hidden) return;
-  if (sesi.demo && sesi.n >= COBA_L.length) return akhiri();
+  if (sesi.demo && sesi.n >= naskah(sesi).length) return akhiri();
+  if (sesi.seri && !SR) { statusL('jeda'); rautL('biasa'); $('#ketL').textContent = 'Ketuk jawabanmu.'; return; }
   const b = dengarL(), saya = $('#kataku'); let hening; saya.textContent = '';
   const jalan = rekam(b, t => { saya.textContent = t; $('.panggung').classList.toggle('ada'); clearTimeout(hening); hening = setTimeout(() => { if (mic === m) selesaiMic(); }, b === 'en' ? 2400 : 1700); }, (t, salah) => {
     clearTimeout(hening); if (layar !== 'live') return;
@@ -628,6 +688,15 @@ function simakL() {
 }
 async function balasL() {
   const s = sesi, kata = s.log.at(-1).t; statusL('pikir'); rautL('mikir');
+  $('#pilihL').replaceChildren();
+  if (s.seri) {
+    const q = naskah(s)[s.n], x = periksaSoal(q, kata), jml = o => o[Math.floor(Math.random() * o.length)], pakai = s.log.slice(-4).map(m => m.awal), K = SAHUT[q.jenis === 'bebas' ? 'bebas' : x.pas ? 'pas' : 'belum'], [teks, mood] = jml(K.filter(k => !pakai.includes(k[0]))), ctl = sibuk = new AbortController();
+    await new Promise(r => setTimeout(r, 300)); if (sibuk !== ctl || layar !== 'live') return; sibuk = null;
+    const N = nilaiS(); if (x.pas) { N.pas[q.no] = 1; delete N.belum[q.no]; } else if (!N.pas[q.no]) N.belum[q.no] = 1; tulis('seratus', N);
+    if (!(q.no in s.hasil)) { s.hasil[q.no] = x.pas ? 1 : 0; if (!x.pas && s.seri.length < 13) s.seri.push(q.no); } else if (x.pas) s.hasil[q.no] = 1; // yang belum pas muncul sekali lagi di akhir
+    const say = x.pas ? teks : `${teks} [[${q.p[0]}]]`, m1 = { r: 'a', d: rapiObrol({ reply: say, say }), mood, awal: teks, sahut: true, frasa: { en: q.p[0], id: q.p[1] }, skor: q.jenis === 'tiru' && x.skor ? Math.round(x.skor * 100) : 0 };
+    s.n++; s.log.push(m1); simpanSesi(); return ucapL(m1, tanyaL);
+  }
   if (s.demo) {
     const g = COBA_L[s.n], pas = Math.max(...g.jwb.map(j => cocok(j, kata).pas)) >= .75, [teks, mood] = pas ? g.ya : g.tidak, ctl = sibuk = new AbortController();
     await new Promise(r => setTimeout(r, 450)); if (sibuk !== ctl || layar !== 'live') return; sibuk = null;
