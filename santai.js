@@ -191,15 +191,15 @@ function ucap(isi, L) {
     u.onstart = () => { if (diputar !== daftar) return; L?.mulai(i); clearTimeout(jaga); jaga = setTimeout(() => { if (diputar === daftar && L) { try { syn.cancel(); } catch {} tamat(); } }, 5000 + t.length * 130 / u.rate); };
     u.onboundary = e => { if (diputar === daftar && e.name !== 'sentence') L?.kata(i, e.charIndex); };
     if (i === semua.length - 1) u.onend = tamat;
-    u.onerror = e => { if (L) { if (!/interrupted|canceled/.test(e.error || '') && i === semua.length - 1) tamat(); return; } if (diputar === daftar && !/interrupted|canceled/.test(e.error || '')) { diam(); pesan('Suara belum bisa diputar. Ketuk Putar ulang.'); } };
+    u.onerror = e => { if (L) { if (diputar === daftar && !/interrupted|canceled/.test(e.error || '')) { clearTimeout(jaga); diputar = null; try { syn.cancel(); } catch {} bacaDiam(isi, L, i); } return; } if (diputar === daftar && !/interrupted|canceled/.test(e.error || '')) { diam(); pesan('Suara belum bisa diputar. Ketuk Putar ulang.'); } };
     return u;
   });
   for (const u of daftar) syn.speak(u);
   if (L) jaga = setTimeout(() => { if (diputar === daftar) { try { syn.cancel(); } catch {} diputar = null; bacaDiam(isi, L); } }, 6000); // suara tidak pernah mulai
 }
 /* tanpa suara: teks tampil selama waktu baca, lalu lanjut */
-function bacaDiam(isi, L) {
-  const tanda = diputar = {}; let i = 0;
+function bacaDiam(isi, L, i = 0) {
+  const tanda = diputar = {};
   const maju = () => { if (diputar !== tanda) return; if (i >= isi.length) { diputar = null; return L.selesai(); } L.mulai(i); setTimeout(maju, 700 + isi[i++][1].length * 55); };
   maju();
 }
