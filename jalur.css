@@ -1,0 +1,33 @@
+/* Jalur Belajar: tambahan di atas gaya utama dan santai.css */
+.santai .batang.besar{height:12px;border-radius:6px}.santai .batang.besar i{border-radius:6px;transition:width .35s}
+.santai .kemajuan{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:17px;margin-bottom:8px}
+.santai .kemajuan b{font-size:21px;font-weight:500}
+.santai .kartu .atas{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.santai .kartu .atas h2{flex:1;margin:0}
+.santai .api{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:14px;background:var(--amberbg);color:var(--ambertx);font-size:16px}
+.santai .cek{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 0;text-align:left;font-size:17px;line-height:1.3}
+.santai .cek .kotak{flex:none;width:28px;height:28px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 2px var(--mut);color:transparent}
+.santai .cek .kotak svg.i{width:18px;height:18px}
+.santai .cek[aria-checked=true] .kotak{background:var(--mint);color:var(--onmint);box-shadow:none}
+.santai .cek[aria-checked=true] .kt{color:var(--mut);text-decoration:line-through}
+.santai details.tahap{max-width:720px;margin:0 auto 12px;border-radius:24px;overflow:hidden}
+.santai .tahap>summary{min-height:76px;padding:12px 18px;gap:14px;font-size:20px;line-height:1.2}
+.santai .tahap>summary small{display:block;font-size:15px;color:var(--mut);margin-top:3px}
+.santai .tahap>summary::after{flex:none}
+.santai .nomor{flex:none;width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--mintbg);color:var(--minttx);font-size:20px}
+.santai .tahap.beres .nomor{background:var(--mint);color:var(--onmint)}
+.santai .isiT{padding:0 18px 18px;display:grid;gap:14px;font-size:17px;line-height:1.4}
+.santai .isiT>p,.santai .isiT h3{margin:0}
+.santai .isiT h3{font-size:18px;font-weight:500}
+.santai .rujuk{display:grid;gap:8px}
+.santai .rujuk a{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 16px;border-radius:18px;background:var(--mintbg);color:var(--ink);text-decoration:none;line-height:1.25}
+.santai .rujuk a span{flex:1;min-width:0}.santai .rujuk a small{display:block;font-size:14px;color:var(--mut)}
+.santai .rujuk svg.i{color:var(--minttx)}
+.santai .buku{display:grid;gap:8px;padding-top:14px;border-top:1px solid var(--line)}
+.santai .buku .field{background:var(--solid);min-height:52px;width:100%}
+.santai .buku textarea.field{resize:none;line-height:1.35}
+.santai .dua-isi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.santai .buku ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:12px}
+.santai .buku li small{display:block;font-size:15px;color:var(--mut)}
+.santai .buku .hasil{padding:10px 14px;border-radius:16px;background:var(--mintbg);font-size:16px}
+.santai .buku .hasil p{margin:4px 0 0}

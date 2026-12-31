@@ -5,7 +5,7 @@
 .santai button:disabled{opacity:.5;cursor:default}
 .santai .isi{flex:1;min-height:0;overflow:hidden auto;scrollbar-width:none;padding:4px clamp(14px,4vw,40px) 20px}
 .santai .isi>*{max-width:720px;margin-inline:auto}
-.santai .judul{flex:1;min-width:0;font-size:20px;line-height:1.15}
+.santai .judul{white-space:nowrap;flex:1;min-width:0;font-size:20px;line-height:1.15}
 .santai .judul small{display:block;font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .santai .muka{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 20%;background:var(--mintbg);flex:none}
 
@@ -67,6 +67,64 @@
 .santai .hasil .ing{margin-left:2px}
 .santai .teman .tanya{margin-top:10px}
 
+/* ngobrol langsung */
+.santai .panggung{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:0 20px;overflow:hidden auto;scrollbar-width:none}
+.santai .wajah{position:relative;flex:none;width:min(66vw,34dvh,320px);aspect-ratio:1;border-radius:50%;margin:26px 0 14px;background:var(--mintbg);box-shadow:inset 0 0 0 4px var(--solid),0 12px 40px color-mix(in srgb,var(--mint) 30%,transparent)}
+.santai .wajah img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 0;opacity:0;transform-origin:50% 100%}
+.santai .wajah img.on{opacity:1}
+.santai .riak{position:absolute;inset:0;border-radius:50%;opacity:0}
+.santai [data-st=dengar] .riak{box-shadow:0 0 0 3px var(--ambertx);animation:santaiRiak 1.8s ease-out infinite}
+.santai [data-st=dengar] .riak.dua{animation-delay:.9s}
+.santai [data-st=bicara] .wajah img{animation:santaiAngguk .62s ease-in-out infinite alternate}
+.santai [data-st=pikir] .wajah img{animation:santaiMiring 1.6s ease-in-out infinite alternate}
+.santai [data-st=dengar] .wajah img,.santai [data-st=jeda] .wajah img{animation:santaiNapas 3.2s ease-in-out infinite alternate}
+.santai .wajah[data-raut=ketawa] img.on{animation:santaiKetawa .24s ease-in-out infinite alternate!important}
+.santai .wajah[data-raut=kaget] img{object-fit:contain;object-position:50% 50%;padding:8%}
+.santai .wajah[data-raut=kaget] img.on{animation:santaiKaget .5s cubic-bezier(.2,1.6,.4,1) both!important}
+.santai .wajah[data-raut=ngambek] img.on{animation:santaiNgambek 1.1s ease-in-out infinite alternate!important}
+@keyframes santaiRiak{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.22)}}
+@keyframes santaiAngguk{from{transform:none}to{transform:translateY(-1.5%) rotate(1.2deg)}}
+@keyframes santaiMiring{from{transform:rotate(-2deg)}to{transform:rotate(2.5deg)}}
+@keyframes santaiNapas{to{transform:scale(1.018)}}
+@keyframes santaiKetawa{from{transform:none}to{transform:translateY(-3%) scale(1.02)}}
+@keyframes santaiKaget{from{transform:scale(.6) rotate(-14deg)}to{transform:none}}
+@keyframes santaiNgambek{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.santai .gelombang{display:flex;align-items:center;gap:4px;height:26px;opacity:0;transition:opacity .2s}
+.santai [data-st=dengar] .gelombang{opacity:1}
+.santai .gelombang i{width:4px;height:8px;border-radius:2px;background:var(--ambertx);transition:height .12s}
+.santai .ada .gelombang i:nth-child(odd){height:22px}.santai .ada .gelombang i:nth-child(even){height:12px}
+.santai .panggung:not(.ada) .gelombang i:nth-child(3n){height:18px}
+.santai #ketL{margin:4px 0 12px;font-size:16px;color:var(--mut);text-align:center;max-width:420px}
+.santai .teksL{width:100%;max-width:560px;text-align:center}
+.santai #kataku{margin:0 0 10px;font-size:18px;color:var(--ambertx);overflow-wrap:anywhere}
+.santai #kataku:empty{display:none}
+.santai #katanya{margin:0;font-size:clamp(23px,6.4vw,31px);line-height:1.28;font-weight:500;overflow-wrap:anywhere}
+.santai #katanya .ptg{opacity:.5;transition:opacity .25s}.santai #katanya .ptg.on{opacity:1}
+.santai #katanya .ing{background:none;padding:0;color:var(--minttx)}
+.santai #katanya .kini{background:var(--mint);color:var(--onmint);border-radius:8px;box-shadow:0 0 0 4px var(--mint)}
+.santai .kutip{display:inline-flex;align-items:center;gap:10px;margin-top:14px;padding:8px 8px 8px 18px;border-radius:22px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--line);text-align:left;line-height:1.2}
+.santai .kutip small{display:block;font-size:14px;color:var(--mut)}
+.santai .bawah.kaki{flex-wrap:nowrap;margin-top:0}
+
+/* latihan IELTS */
+.santai .lvl,.santai .kecilkan{margin:0 0 8px;font-size:15px}
+.santai .mode{margin-bottom:18px}
+.santai .cue{width:100%;max-width:560px;box-shadow:inset 0 0 0 2px var(--mint)!important}
+.santai .cue .t{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+.santai .cue p{margin:8px 0 4px;font-size:17px}
+.santai .cue ul{margin:0;padding-left:20px;font-size:17px;line-height:1.45}
+.santai .siap{max-width:560px;margin:4px 0 8px;padding:12px 14px;border-radius:18px;background:var(--mintbg);font-size:16px}
+.santai .siap textarea{width:100%;margin-top:8px;background:var(--solid);resize:none}
+.santai .jam{font-size:22px;font-weight:500;font-variant-numeric:tabular-nums}
+.santai .nilai .baris b{font-size:21px;font-weight:500}
+.santai .nilai small,.santai .benah small{display:block;font-size:14px;color:var(--mut);line-height:1.35}
+.santai .batang{height:6px;margin-top:6px;border-radius:3px;background:var(--mintbg);overflow:hidden}
+.santai .batang i{display:block;height:100%;border-radius:3px;background:var(--mint)}
+.santai .benah p{margin-top:6px}.santai .benah s{color:var(--mut)}
+.santai .kartu .dalam{padding:0}
+.santai .teman .lanjut{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:560px;margin-top:10px}
+.santai .lanjut .btn{padding:0 10px}
+
 /* tempat menjawab */
 .santai .bawah{flex:none;padding:8px clamp(12px,4vw,40px) max(8px,env(safe-area-inset-bottom));width:100%;max-width:800px;margin:0 auto}
 .santai .ket{min-height:22px;margin:0 0 6px;text-align:center;font-size:15px;color:var(--mut)}
@@ -96,8 +154,8 @@
 .santai .lembar .bantu{margin:6px 0 0;font-size:14px;color:var(--mut)}
 .santai .lembar .dua{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
 .santai .lembar .btn{padding:0 12px}
-.santai #pesan{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:30;width:max-content;max-width:min(92vw,440px);padding:12px 18px;border-radius:18px;background:var(--ink);color:var(--solid);font-size:16px;text-align:center}
+.santai #pesan{pointer-events:none;position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:30;width:max-content;max-width:min(92vw,440px);padding:12px 18px;border-radius:18px;background:var(--ink);color:var(--solid);font-size:16px;text-align:center}
 .santai #pesan:empty{display:none}
 @media (min-width:700px){.santai #panel{align-items:center}.santai .lembar{border-radius:28px}}
 @media (max-height:680px){.santai .sapa img{width:72px;height:72px;border-radius:22px}.santai .ritme{min-height:64px}}
-@media (prefers-reduced-motion:reduce){.santai .mic.on,.santai .coba.on{animation:none;box-shadow:0 0 0 6px color-mix(in srgb,var(--ambertx) 40%,transparent)}.santai summary::after{transition:none}}
+@media (prefers-reduced-motion:reduce){.santai .mic.on,.santai .coba.on{animation:none;box-shadow:0 0 0 6px color-mix(in srgb,var(--ambertx) 40%,transparent)}.santai summary::after{transition:none}.santai .wajah img,.santai .riak{animation:none!important}.santai [data-st=dengar] .riak{opacity:.7}}
