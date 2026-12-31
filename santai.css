@@ -11,7 +11,7 @@
 
 /* layar awal */
 .santai .sapa{display:flex;align-items:center;gap:16px;margin-bottom:18px}
-.santai .sapa img{width:96px;height:96px;border-radius:28px;object-fit:cover;object-position:50% 20%;background:var(--mintbg)}
+.santai .sapa img{flex:none;width:96px;height:96px;border-radius:28px;object-fit:cover;object-position:50% 20%;background:var(--mintbg)}
 .santai .sapa h1{margin:0 0 4px}
 .santai .sapa p{margin:0}
 .santai fieldset{border:0;padding:0;margin:0 auto 18px}
@@ -57,6 +57,16 @@
 .santai .gagal{padding:12px 16px;border-radius:18px;background:var(--amberbg);font-size:16px}
 .santai .gagal p{margin:0 0 6px}
 
+/* sesi belajar: Indonesia dan Inggris bercampur */
+.santai .ing{font-weight:500;color:var(--minttx);background:var(--mintbg);padding:1px 4px;border-radius:7px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.santai .ajar{line-height:1.6}
+.santai .ucapan{padding-top:10px;border-top:1px solid var(--line)}
+.santai .coba{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;margin-top:8px;border-radius:24px;background:var(--mint);color:var(--onmint);font-size:16px}
+.santai .coba.on{background:var(--ambertx);color:var(--solid);animation:santaiRekam 1.4s ease-out infinite}
+.santai .hasil{margin-top:8px}.santai .hasil:empty{display:none}
+.santai .hasil .ing{margin-left:2px}
+.santai .teman .tanya{margin-top:10px}
+
 /* tempat menjawab */
 .santai .bawah{flex:none;padding:8px clamp(12px,4vw,40px) max(8px,env(safe-area-inset-bottom));width:100%;max-width:800px;margin:0 auto}
 .santai .ket{min-height:22px;margin:0 0 6px;text-align:center;font-size:15px;color:var(--mut)}
@@ -67,7 +77,9 @@
 .santai .mic.on{background:var(--ambertx);color:var(--solid);animation:santaiRekam 1.4s ease-out infinite}
 @keyframes santaiRekam{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ambertx) 55%,transparent)}100%{box-shadow:0 0 0 18px transparent}}
 .santai .kirim{flex:none;width:56px;height:56px}
-.santai .akhiri{display:flex;margin:2px auto 0;color:var(--mut)}
+.santai .kaki{display:flex;justify-content:space-between;flex-wrap:wrap;margin-top:2px}
+.santai .kaki .kecil{padding:0 6px}
+.santai .akhiri{color:var(--mut);margin-inline-start:auto}
 
 /* rangkuman, frasa, pengaturan */
 .santai .kartu{padding:16px 18px;border-radius:24px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:14px}
@@ -88,4 +100,4 @@
 .santai #pesan:empty{display:none}
 @media (min-width:700px){.santai #panel{align-items:center}.santai .lembar{border-radius:28px}}
 @media (max-height:680px){.santai .sapa img{width:72px;height:72px;border-radius:22px}.santai .ritme{min-height:64px}}
-@media (prefers-reduced-motion:reduce){.santai .mic.on{animation:none;box-shadow:0 0 0 6px color-mix(in srgb,var(--ambertx) 40%,transparent)}.santai summary::after{transition:none}}
+@media (prefers-reduced-motion:reduce){.santai .mic.on,.santai .coba.on{animation:none;box-shadow:0 0 0 6px color-mix(in srgb,var(--ambertx) 40%,transparent)}.santai summary::after{transition:none}}
