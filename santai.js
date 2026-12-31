@@ -190,6 +190,7 @@ async function suaraAwan(teks) {
 }
 const klipUntuk = isi => { const satu = KLIP[isi.map(x => x[1]).join(' ').replace(/\s+/g, ' ')], pisah = isi.map(x => KLIP[x[1]]); return satu ? [satu] : pisah.every(Boolean) ? pisah : null; };
 function ucapArif(isi, L, paksa) {
+  if (L.suara?.length === isi.length) isi = isi.map(([b], i) => [b, L.suara[i]]);
   const teks = isi.map(x => x[1]).join(' '), klip = klipUntuk(isi), bisaAwan = A.ai === 'gemini' && siapAI() && Date.now() > awanLibur;
   if (!paksa && !A.otomatis || !klip && !bisaAwan) return ucap(isi, L);
   diam(); batalMic();
@@ -337,7 +338,7 @@ const pilih = (induk, b) => { for (const x of induk.children) x.setAttribute('ar
 function rapiSesi(s) {
   if (!s || s.v !== 2 || !RITME[s.ritme] || !(s.live ? NAMA_L[s.topik] : TOPIK[s.topik] || s.topik === 'sendiri' && str(s.sendiri)) || !Array.isArray(s.log)) return null;
   const log = s.log.map(m => m?.r === 'u' ? (str(m.t) ? { r: 'u', t: str(m.t) } : null) : rapiObrol(m?.d) ? { r: 'a', d: rapiObrol(m.d), contoh: str(m.contoh), latih: str(m.latih), ...(m.d.say ? { mood: str(m.mood), dengar: m.dengar === 'en' ? 'en' : 'id', frasa: m.frasa && str(m.frasa.en) ? { en: str(m.frasa.en), id: str(m.frasa.id) } : null, tutup: !!m.tutup, sahut: !!m.sahut } : {}) } : null).filter(Boolean);
-  return log.some(m => m.r === 'u') ? { v: 2, lvl: LEVEL[s.lvl] ? s.lvl : '', ritme: s.ritme, topik: s.topik, sendiri: str(s.sendiri), demo: !!s.demo, live: !!s.live, n: +s.n || 0, log, ...(rapiSeri(s.seri) ? { seri: rapiSeri(s.seri), judul: str(s.judul), hasil: s.hasil && typeof s.hasil === 'object' ? s.hasil : {} } : {}) } : null;
+  return log.some(m => m.r === 'u') ? { v: 2, lvl: LEVEL[s.lvl] ? s.lvl : '', ritme: s.ritme, topik: s.topik, sendiri: str(s.sendiri), demo: !!s.demo, live: !!s.live, n: +s.n || 0, log, ...(rapiSeri(s.seri) ? { seri: rapiSeri(s.seri), judul: str(s.judul), hasil: s.hasil && typeof s.hasil === 'object' ? s.hasil : {}, rapih: larik(s.rapih).filter(x => str(x?.en)).map(x => ({ en: str(x.en), id: str(x.id) })) } : {}) } : null;
 }
 const simpanSesi = () => tulis('sesi', sesi);
 function mulai(demo) {
@@ -544,12 +545,13 @@ const TUTUP_L = 'Segitu dulu, ya. Kamu sudah pakai empat kalimat baru sambil ngo
 
 /* ---------- 100 tanya jawab: jawab dengan suara atau ketuk ---------- */
 const SERI = (window.SERATUS || []).flatMap(([k, , L], t) => L.map((q, i) => ({ no: t * 10 + i, tema: k, jenis: q[0], say: q[1], p: [q[2], q[3]], lain: q[4] || [], opsi: q[0] === 'bebas' ? null : q[5] || null, contoh: q[0] === 'bebas' ? q[5] : null }))), SAHUT = window.SAHUT || {};
-const NAMA_S = Object.fromEntries((window.SERATUS || []).map(x => [x[0], x[1]])), nilaiS = () => { const o = baca('seratus', null), b = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {}; return { pas: b(o?.pas), belum: b(o?.belum) }; };
-const micSoal = q => q.jenis === 'dengar' || q.jenis === 'cek' ? 'id' : 'en';
-const naskah = s => s.seri ? s.seri.map(n => ({ ...SERI[n], mood: ['tebak', 'isi', 'cek'].includes(SERI[n].jenis) ? 'mikir' : SERI[n].jenis === 'situasi' ? 'biasa' : 'senang' })) : COBA_L;
-const rapiSeri = L => Array.isArray(L) && L.length && L.every(n => SERI[n]) ? L.map(Number) : null;
+const NAMA_S = Object.fromEntries((window.SERATUS || []).map(x => [x[0], x[1]]).concat([['ngobrol', 'Ngobrol bebas']])), nilaiS = () => { const o = baca('seratus', null), b = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {}; return { pas: b(o?.pas), belum: b(o?.belum) }; };
+const BB = window.SOAL_BEBAS, SOALS = n => SERI[n] || BB?.buat(n), lihatB = () => new Set(larik(baca('bebas', [])));
+const micSoal = q => q.mic ? q.mic : q.jenis === 'dengar' || q.jenis === 'cek' ? 'id' : 'en';
+const naskah = s => s.seri ? s.seri.map(n => { const q = SOALS(n); return { ...q, mood: ['tebak', 'isi', 'cek'].includes(q.jenis) ? 'mikir' : q.jenis === 'situasi' ? 'biasa' : 'senang' }; }) : COBA_L;
+const rapiSeri = L => Array.isArray(L) && L.length && L.every(n => SOALS(n)) ? L.map(Number) : null;
 function periksaSoal(q, kata) {
-  if (q.jenis === 'bebas') return { pas: true };
+  if (q.jenis === 'bebas' || q.jenis === 'topik') return { pas: true };
   const cek = q.jenis === 'cek' ? kata.replace(/\b(benar|bener|true|correct|right)\b/gi, 'betul').replace(/\b(keliru|false|wrong)\b/gi, 'salah') : kata;
   if (q.opsi) {
     const N = q.opsi.map(o => [cocok(o, cek).pas, kataDari(o).length]), i = N.reduce((b, x, k) => x[0] > N[b][0] || x[0] === N[b][0] && x[1] > N[b][1] ? k : b, 0);
@@ -566,32 +568,41 @@ function mulaiS(tema) {
   sesi = { v: 2, live: true, lvl: '', ritme: A.ritme, topik: 'bebas', sendiri: '', demo: true, seri: L.map(q => q.no), judul: tema || 'acak', hasil: {}, n: 0, log: [] };
   const q = naskah(sesi)[0]; sesi.log.push({ r: 'a', d: rapiObrol({ reply: q.say, say: q.say }), mood: q.mood, dengar: micSoal(q) }); layarL();
 }
+/* ngobrol bebas: soal dirakit baru tiap sesi dan mengikuti jawaban */
+function mulaiB() {
+  try { syn?.resume(); } catch {}
+  let L = lihatB(); if (BB.semua.filter(n => !L.has(n)).length < 12) { L = new Set(); tulis('bebas', []); }
+  sesi = { v: 2, live: true, lvl: '', ritme: A.ritme, topik: 'bebas', sendiri: '', demo: true, seri: BB.mulai(L), judul: 'ngobrol', hasil: {}, n: 0, log: [] };
+  const q = naskah(sesi)[0]; sesi.log.push({ r: 'a', d: rapiObrol({ reply: q.say, say: q.say }), mood: q.mood, dengar: micSoal(q) }); layarL();
+}
 function kartuS() {
   if (!SERI.length) return null;
   const N = nilaiS(), n = Object.keys(N.pas).length, ulang = Object.keys(N.belum).length;
   return h('section', { class: 'kartu seratus' }, h('div', { class: 'kepala' }, h('h2', {}, '100 Tanya Jawab'), h('b', {}, `${n}/100`)), h('div', { class: 'batang', role: 'progressbar', 'aria-label': 'Soal yang sudah pas', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': n }, h('i', { style: `width:${n}%` })),
     h('p', { class: 'mut kecilkan' }, ulang ? `${ulang} soal yang belum pas akan muncul lebih dulu.` : 'Tebak, tirukan, pilih, dan jawab bebas. Bisa bicara, bisa ketuk.'),
-    h('button', { type: 'button', class: siapAI() ? 'btn penuh' : 'btn go penuh', id: 'acakS', onclick: () => mulaiS('') }, ic('play'), 'Main 10 soal acak'),
+    h('button', { type: 'button', class: 'btn penuh', id: 'acakS', onclick: () => mulaiS('') }, ic('play'), 'Main 10 soal acak'),
     h('div', { class: 'temaS' }, window.SERATUS.map(([k, t], i) => { const x = SERI.slice(i * 10, i * 10 + 10).filter(q => N.pas[q.no]).length; return h('button', { type: 'button', class: 'ritme', onclick: () => mulaiS(k) }, h('b', {}, t), h('small', {}, x === 10 ? 'Tuntas' : `${x} dari 10`)); })));
 }
+const kartuB = utama => BB && h('section', { class: 'kartu seratus' }, h('div', { class: 'kepala' }, h('h2', {}, 'Ngobrol Bebas')), h('p', { class: 'mut kecilkan' }, `${BB.jumlah} soal. Tiap sesi beda, dan topiknya mengikuti jawabanmu.`), h('button', { type: 'button', class: utama ? 'btn go penuh' : 'btn penuh', id: 'bebasS', onclick: mulaiB }, ic('mic'), 'Mulai ngobrol bebas'));
 /* tombol jawaban di bawah ucapan Arif */
 function pilihanL() {
   const t = $('#pilihL'), s = sesi; if (!t) return; t.replaceChildren();
   if (!s.seri || s.log.at(-1).r !== 'a' || !sudahTanya(s) || s.log.at(-1).tutup) return;
   const q = naskah(s)[s.n], tombol = o => h('button', { type: 'button', class: 'btn', lang: micSoal(q), onclick: () => jawabS(o) }, o);
   if (q.opsi) t.append(...(q.jenis === 'cek' ? [...q.opsi].sort() : acak(q.opsi)).map(tombol));
-  else { const bantu = q.jenis === 'bebas' ? larik(q.contoh) : [q.p[0]]; if (!SR) t.append(...bantu.map(tombol)); else t.append(h('button', { type: 'button', class: 'btn quiet', onclick: e => e.currentTarget.replaceWith(...bantu.map(tombol)) }, ic('lightbulb'), 'Bantu aku')); }
+  else { const bantu = q.contoh ? larik(q.contoh) : [q.p[0]]; if (!SR || q.jenis === 'topik') t.append(...bantu.map(tombol)); else t.append(h('button', { type: 'button', class: 'btn quiet', onclick: e => e.currentTarget.replaceWith(...bantu.map(tombol)) }, ic('lightbulb'), 'Bantu aku')); }
 }
 function jawabS(t) { if (sibuk || layar !== 'live') return; diam(); batalMic(); $('#kataku').textContent = t; sesi.log.push({ r: 'u', t }); simpanSesi(); balasL(); }
 function hasilS() {
-  const s = sesi, unik = [...new Set(s.seri)].filter(n => n in s.hasil), pas = unik.filter(n => s.hasil[n] === 1), belum = unik.filter(n => s.hasil[n] !== 1), N = nilaiS(), total = Object.keys(N.pas).length;
-  const baris = n => { const [en, id] = SERI[n].p; return barisFrasa({ en, id }, tombolSimpan({ en, id })); }, urut = window.SERATUS.map(x => x[0]), lagi = urut.find((k, i) => SERI.slice(i * 10, i * 10 + 10).some(q => !N.pas[q.no]));
+  const s = sesi, unik = [...new Set(s.seri)].filter(n => n in s.hasil && SOALS(n).p).filter((n, i, L) => s.judul !== 'ngobrol' || SOALS(n).jenis !== 'bebas' && L.findIndex(m => SOALS(m).p[0] === SOALS(n).p[0]) === i), ngobrol = s.judul === 'ngobrol', pas = unik.filter(n => s.hasil[n] === 1), belum = unik.filter(n => s.hasil[n] !== 1), N = nilaiS(), total = Object.keys(N.pas).length;
+  const baris = n => { const [en, id] = SOALS(n).p; return barisFrasa({ en, id }, tombolSimpan({ en, id })); }, urut = window.SERATUS.map(x => x[0]), lagi = urut.find((k, i) => SERI.slice(i * 10, i * 10 + 10).some(q => !N.pas[q.no]));
   tulis('sesi', null);
   pasangLayar('rangkum', [tombolIkon('arrow-left', 'Kembali', awal), judul('Hasil Main')], h('div', { class: 'isi' },
-    h('div', { class: 'sapa' }, h('img', { src: 'img/' + WAJAH.ketawa[1] + '.webp', alt: 'Arif' }), h('div', {}, h('h1', { class: 't2' }, `${pas.length} dari ${unik.length} pas`), h('p', { class: 'mut' }, `Total ${total} dari 100 soal sudah pas.`))),
+    h('div', { class: 'sapa' }, h('img', { src: 'img/' + WAJAH.ketawa[1] + '.webp', alt: 'Arif' }), h('div', {}, h('h1', { class: 't2' }, unik.length ? `${pas.length} dari ${unik.length} pas` : 'Terima kasih sudah ngobrol'), h('p', { class: 'mut' }, ngobrol ? 'Sesi berikutnya soalnya beda lagi.' : `Total ${total} dari 100 soal sudah pas.`))),
+    s.rapih?.length ? h('section', { class: 'kartu' }, h('h2', {}, 'Kalimatmu, versi rapinya'), h('ul', {}, s.rapih.map(x => barisFrasa(x, tombolSimpan(x))))) : null,
     belum.length ? h('section', { class: 'kartu' }, h('h2', {}, 'Coba ulangi yang ini'), h('ul', {}, belum.map(baris))) : null,
     pas.length ? h('section', { class: 'kartu' }, h('h2', {}, 'Sudah kamu kuasai'), h('ul', {}, pas.map(baris))) : null,
-    h('div', { class: 'mulai' }, h('button', { type: 'button', class: 'btn go penuh', onclick: () => mulaiS('') }, 'Main 10 soal lagi'), lagi ? h('button', { type: 'button', class: 'btn penuh', onclick: () => mulaiS(lagi) }, 'Tema ' + NAMA_S[lagi]) : null, h('button', { type: 'button', class: 'btn penuh', onclick: awal }, 'Selesai'))));
+    h('div', { class: 'mulai' }, h('button', { type: 'button', class: 'btn go penuh', onclick: () => ngobrol ? mulaiB() : mulaiS('') }, ngobrol ? 'Ngobrol lagi' : 'Main 10 soal lagi'), lagi && !ngobrol ? h('button', { type: 'button', class: 'btn penuh', onclick: () => mulaiS(lagi) }, 'Tema ' + NAMA_S[lagi]) : null, h('button', { type: 'button', class: 'btn penuh', onclick: awal }, 'Selesai'))));
   $('#layar').focus();
 }
 
@@ -603,12 +614,12 @@ function awalL() {
     h('div', { class: 'isi' },
       h('div', { class: 'sapa' }, h('img', { src: MUKA, alt: 'Arif' }), h('div', {}, h('h1', { class: 't2' }, 'Ngobrol langsung, yuk'), h('p', { class: 'mut' }, 'Arif bicara, kamu jawab. Seperti telepon teman.'))),
       pilihMode(), siap ? h('fieldset', {}, h('legend', {}, 'Mau ngobrol soal apa?'), topik, infoLevel()) : null,
-      siap ? null : kartuS(),
-      h('div', { class: 'mulai' }, SR ? h('button', { type: 'button', class: siap ? 'btn go penuh' : 'btn penuh', onclick: () => mulaiL(!siap) }, ic('mic'), siap ? 'Mulai ngobrol' : 'Coba ngobrol 2 menit') : h('p', { class: 'info' }, 'Browser ini belum bisa mendengar suara. Di 100 Tanya Jawab kamu tetap bisa menjawab dengan ketuk. Untuk bicara, buka di Chrome.'),
+      siap ? null : kartuB(true), siap ? null : kartuS(),
+      h('div', { class: 'mulai' }, SR ? siap ? h('button', { type: 'button', class: 'btn go penuh', onclick: () => mulaiL(false) }, ic('mic'), 'Mulai ngobrol') : null : h('p', { class: 'info' }, 'Browser ini belum bisa mendengar suara. Kamu tetap bisa menjawab dengan ketuk. Untuk bicara, buka di Chrome.'),
         lama?.live && (!lama.demo || lama.n < naskah(lama).length) && (SR || lama.seri) ? h('button', { type: 'button', class: 'btn penuh', onclick: () => { sesi = lama; layarL(); } }, 'Lanjutkan obrolan terakhir') : null,
         nF ? h('button', { type: 'button', class: 'btn penuh', onclick: layarFrasa }, ic('bookmark-check'), `Buku Frasa (${nF})`) : null),
-      siap ? kartuS() : null,
-      siap ? null : h('div', { class: 'info' }, 'Latihan di atas memakai naskah tetap, tapi jawabanmu sungguh didengar. Untuk ngobrol bebas apa saja, masukkan kunci API dulu. ', h('button', { type: 'button', onclick: pengaturan }, 'Buka pengaturan'))));
+      siap ? kartuB(false) : null, siap ? kartuS() : null,
+      siap ? null : h('div', { class: 'info' }, 'Di sini Arif merakit soal dari rekaman yang ada. Supaya ia bisa menanggapi kalimat apa saja, masukkan kunci API dulu. ', h('button', { type: 'button', onclick: pengaturan }, 'Buka pengaturan'))));
 }
 function mulaiL(demo) {
   try { syn?.resume(); } catch {}
@@ -663,9 +674,10 @@ function ucapL(m, lanjut) {
   const P = potongL(m), k = $('#katanya'); statusL('bicara'); rautL(m.mood || 'biasa', true); $('#frasaL').replaceChildren();
   const kata = P.map(([b, t]) => { let i = 0; return t.split(/(\s+)/).map(w => { const e = h('span', { class: b === 'en' ? 'ing' : '', lang: b === 'en' ? 'en' : 'id' }, w === 'hmm,' ? '____' : / hmm,/.test(t.slice(i + w.length - 1, i + w.length + 5)) ? w.replace(/,$/, '') : w); e.dataset.i = i; i += w.length; return e; }); });
   k.replaceChildren(...P.map(([b], i) => h('span', { class: 'ptg' }, kata[i], ' ')));
-  const p = m.frasa; if (p) $('#frasaL').append(h('div', { class: 'kutip' }, h('span', { class: 'en', lang: 'en' }, p.en, p.id ? h('small', {}, p.id) : null, m.skor ? h('small', {}, `Terdengar ${m.skor}% cocok`) : null), tombolSimpan(p)));
+  const p = m.frasa, q = sesi.seri && !m.sahut && !m.tutup ? naskah(sesi)[sesi.n] : null; if (q?.kartu) $('#frasaL').append(h('div', { class: 'kutip soalS' }, q.kartu)); if (p) $('#frasaL').append(h('div', { class: 'kutip' }, h('span', { class: 'en', lang: 'en' }, p.en, p.id ? h('small', {}, p.id) : null, m.skor ? h('small', {}, `Terdengar ${m.skor}% cocok`) : null), tombolSimpan(p)));
   pilihanL(); if (sesi.seri) $('.judul small').textContent = `${NAMA_S[sesi.judul] || 'Soal acak'} · ${Math.min(sesi.n + (m.sahut ? 0 : 1), sesi.seri.length)} dari ${sesi.seri.length}`;
   ucapArif(P, {
+    suara: q?.suara,
     tunggu: () => { statusL('pikir'); rautL('mikir'); },
     main: klip => { statusL('bicara'); rautL(m.mood || 'biasa', klip ? 'klip' : true); },
     mulai: i => { if ($('.panggung')?.dataset.st === 'pikir') { statusL('bicara'); rautL(m.mood || 'biasa', true); } [...k.children].forEach((e, j) => e.classList.toggle('on', j <= i)); },
@@ -686,15 +698,17 @@ function simakL() {
   }, true);
   const m = mic; if (jalan) { statusL('dengar', b); rautL('biasa'); }
 }
+const PANJANG = 'Coba kalimat yang lebih panjang, yuk.';
 async function balasL() {
   const s = sesi, kata = s.log.at(-1).t; statusL('pikir'); rautL('mikir');
   $('#pilihL').replaceChildren();
   if (s.seri) {
-    const q = naskah(s)[s.n], x = periksaSoal(q, kata), jml = o => o[Math.floor(Math.random() * o.length)], pakai = s.log.slice(-4).map(m => m.awal), K = SAHUT[q.jenis === 'bebas' ? 'bebas' : x.pas ? 'pas' : 'belum'], [teks, mood] = jml(K.filter(k => !pakai.includes(k[0]))), ctl = sibuk = new AbortController();
+    const q = naskah(s)[s.n], x = periksaSoal(q, kata), bebas = q.jenis === 'bebas' || q.jenis === 'topik', rapi = q.jenis === 'bebas' && BB ? BB.koreksi(kata) : null, pendek = q.jenis === 'bebas' && !rapi && s.judul === 'ngobrol' && kataDari(kata).length < 2 && !s.log.some(m => m.awal === PANJANG), jml = o => o[Math.floor(Math.random() * o.length)], pakai = s.log.slice(-4).map(m => m.awal), K = rapi ? [['Dikit lagi! Yang enak begini.', 'senang']] : pendek ? [[PANJANG, 'mikir']] : SAHUT[bebas ? 'bebas' : x.pas ? 'pas' : 'belum'].concat(q.jenis === 'bebas' && s.judul === 'ngobrol' && s.seri[s.n + 1] % 10 === 2 && s.seri[s.n + 1] >= 20000 ? [['Wah, seru! Terus?', 'senang']] : []), [teks, mood] = jml(K.filter(k => !pakai.includes(k[0])).concat(K.length === 1 ? K : [])), ctl = sibuk = new AbortController();
     await new Promise(r => setTimeout(r, 300)); if (sibuk !== ctl || layar !== 'live') return; sibuk = null;
-    const N = nilaiS(); if (x.pas) { N.pas[q.no] = 1; delete N.belum[q.no]; } else if (!N.pas[q.no]) N.belum[q.no] = 1; tulis('seratus', N);
-    if (!(q.no in s.hasil)) { s.hasil[q.no] = x.pas ? 1 : 0; if (!x.pas && s.seri.length < 13) s.seri.push(q.no); } else if (x.pas) s.hasil[q.no] = 1; // yang belum pas muncul sekali lagi di akhir
-    const say = x.pas ? teks : `${teks} [[${q.p[0]}]]`, m1 = { r: 'a', d: rapiObrol({ reply: say, say }), mood, awal: teks, sahut: true, frasa: { en: q.p[0], id: q.p[1] }, skor: q.jenis === 'tiru' && x.skor ? Math.round(x.skor * 100) : 0 };
+    const N = nilaiS(); if (q.no < 100) { if (x.pas) { N.pas[q.no] = 1; delete N.belum[q.no]; } else if (!N.pas[q.no]) N.belum[q.no] = 1; tulis('seratus', N); } else { tulis('bebas', [...lihatB().add(q.no)]); if (bebas) s.seri = BB.arahkan(s.seri, s.n, kata, lihatB()); }
+    if (rapi && !(s.rapih ||= []).some(y => y.en === rapi.en)) s.rapih.push(rapi);
+    if (!(q.no in s.hasil)) { s.hasil[q.no] = x.pas ? 1 : 0; if (!x.pas && s.seri.length < (s.judul === 'ngobrol' ? 15 : 13)) s.seri.push(q.no); } else if (x.pas) s.hasil[q.no] = 1; // yang belum pas muncul sekali lagi di akhir
+    const say = x.pas ? teks : `${teks} [[${q.p[0]}]]`, m1 = { r: 'a', d: rapiObrol({ reply: say, say }), mood, awal: teks, sahut: true, frasa: rapi || (q.p && (!bebas || pendek || q.no < 100) ? { en: q.p[0], id: q.p[1] } : null), skor: q.jenis === 'tiru' && x.skor ? Math.round(x.skor * 100) : 0 };
     s.n++; s.log.push(m1); simpanSesi(); return ucapL(m1, tanyaL);
   }
   if (s.demo) {

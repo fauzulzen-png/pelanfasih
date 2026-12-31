@@ -168,3 +168,4 @@
 .santai #pilihL{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:18px 0 14px}
 .santai #pilihL:empty{display:none}.santai #pilihL .btn{white-space:normal;min-height:52px;padding:8px 20px;font-size:18px;line-height:1.2}
 .santai .utama small{display:block}
+.santai .soalS{justify-content:center;padding:10px 20px;text-align:center;font-size:20px;line-height:1.3}
