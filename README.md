@@ -4,12 +4,13 @@ Alamat yang dituju: `https://pelanfasih.onrender.com` (kalau namanya masih koson
 
 ## Memasang di Render
 1. Simpan folder ini di repo GitHub **privat**.
-2. Di Render: **New > Blueprint**, sambungkan GitHub, pilih repo ini. Render membaca `render.yaml`.
-3. Render menanyakan dua isian:
-   - `GEMINI_API_KEY`: kunci dari aistudio.google.com
-   - `FAMILY_PASSWORD`: kata sandi keluarga, minimal 8 huruf. Tiga kata acak mudah diketik dan sulit ditebak.
+2. Buka https://render.com/deploy?repo=https://github.com/fauzulzen-png/pelanfasih (repo privat: **New > Blueprint**, lalu pilih repo ini).
+3. Isi `FAMILY_PASSWORD`: kata sandi keluarga, minimal 8 huruf. Tiga kata acak mudah diketik dan sulit ditebak.
 4. Tunggu sampai statusnya **Live**, buka alamatnya, lalu uji mikrofon.
 5. Di Chrome HP: menu titik tiga > **Tambahkan ke layar utama**.
+
+## Menambah Gemini (boleh belakangan)
+Di Render, buka layanan `pelanfasih` > **Environment**, tambahkan `GEMINI_API_KEY` dari aistudio.google.com. Sebelum itu, mikrofon memakai pengenal suara Chrome dan Arif menjawab dari naskah.
 
 ## Mengganti
 - Nama alamat: ubah `name: pelanfasih` di `render.yaml` sebelum langkah 2.
