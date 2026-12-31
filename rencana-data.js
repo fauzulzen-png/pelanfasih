@@ -1,0 +1,52 @@
+/* Isi halaman Latihan Hari Ini. Ubah kalimat di sini, bukan di rencana.js. "id" jangan diubah karena dipakai menyimpan rencana pengguna. */
+window.RENCANA_ISI = {
+  tujuan: [
+    { id: 'harian', t: 'Ngobrol sehari-hari', d: 'Santai dan percaya diri', kata: /sehari|harian|ngobrol|santai|biasa/, tema: ['makan', 'gaul', 'rasa', 'kampung', 'kenalan'] },
+    { id: 'kuliah', t: 'Kuliah', d: 'Kelas, tugas, presentasi', kata: /kuliah|kampus|sekolah/, tema: ['kampus', 'kenalan', 'ielts', 'rasa'] },
+    { id: 'kerja', t: 'Kerja', d: 'Rapat dan wawancara', kata: /kerja|kantor|bisnis|wawancara/, tema: ['kerja', 'kenalan', 'gaul', 'kota'] },
+    { id: 'ujian', t: 'IELTS atau TOEFL', d: 'Siap menjawab soal', kata: /ielts|ai ?els|toefl|to[ei]f|tufel|ujian|tes/, tema: ['ielts', 'kampus', 'kerja', 'kota'] },
+    { id: 'jalan', t: 'Jalan-jalan', d: 'Hotel, bandara, tanya arah', kata: /jalan|liburan|wisata|travel|luar negeri/, tema: ['liburan', 'kota', 'makan', 'kenalan'] },
+  ],
+  level: [
+    { id: 'nol', t: 'Dari nol', d: 'Baru tahu sedikit kata', kata: /nol|pemula|belum|baru/, cefr: 'A1' },
+    { id: 'sedikit', t: 'Bisa sedikit', d: 'Paham, tapi susah bicara', kata: /sedikit|dikit|lumayan sedikit/, cefr: 'A2' },
+    { id: 'lumayan', t: 'Sudah lumayan', d: 'Bisa ngobrol pendek', kata: /lumayan|bisa|lancar/, cefr: 'B1' },
+  ],
+  bulan: [[1, /\b(satu|1|sebulan)\b/], [2, /\b(dua|2)\b/], [3, /\b(tiga|3)\b/], [6, /\b(enam|6)\b/]],
+  menit: [[5, /\b(lima|5)\b/], [10, /\b(sepuluh|10)\b/], [20, /\b(dua puluh|20)\b/]],
+  latihan: {
+    peran: { t: 'Main peran', d: 'Kamu dan Arif di satu situasi', i: 'mic' },
+    dengar: { t: 'Mendengar', d: 'Dengar dulu, teksnya ditutup', i: 'volume-2' },
+    tulis: { t: 'Menulis', d: '3 sampai 5 kalimat, lalu dirapikan', i: 'pen-line' },
+    bicara: { t: 'Ngobrol bebas', d: 'Jawab sesukamu', i: 'mic' },
+    kuis: { t: 'Grammar', d: 'Satu pola, lalu empat soal', i: 'book-open' },
+    campur: { t: 'Latihan campuran', d: 'Sedikit dari semuanya', i: 'sparkles' },
+    uji: { t: 'Tes mini', d: 'Yang belum pas muncul lagi', i: 'flag' },
+  },
+  /* Minggu sampai Sabtu, sesuai Date.getDay(). Kolom ke-2 dan ke-3 dipakai kalau waktunya 10 atau 20 menit. */
+  jadwal: [['uji', 'bicara', 'tulis'], ['peran', 'kuis', 'bicara'], ['dengar', 'kuis', 'bicara'], ['tulis', 'peran', 'dengar'], ['bicara', 'kuis', 'dengar'], ['kuis', 'tulis', 'peran'], ['campur', 'bicara', 'tulis']],
+  adegan: {
+    makan: { t: 'di kafe', kamu: 'pembeli', arif: 'a friendly barista in a small cafe', buka: 'Hi there! Welcome in. What can I get you?' },
+    kampus: { t: 'di kampus', kamu: 'mahasiswa baru', arif: 'a friendly senior student on the first day of campus', buka: 'Hey! Are you new here? What are you studying?' },
+    kerja: { t: 'wawancara kerja', kamu: 'pelamar', arif: 'a calm, kind job interviewer', buka: 'Good morning! Please have a seat. Can you tell me about yourself?' },
+    liburan: { t: 'di hotel', kamu: 'tamu', arif: 'a helpful hotel receptionist', buka: 'Good evening! Welcome to our hotel. How can I help you?' },
+    kota: { t: 'tanya arah di kota', kamu: 'pendatang yang tersesat', arif: 'a friendly local on the street', buka: 'Hi! You look a little lost. Where are you going?' },
+    kenalan: { t: 'kenalan pertama', kamu: 'orang baru', arif: 'a friendly stranger at a community event', buka: "Hi! I don't think we've met. What's your name?" },
+    kampung: { t: 'bertemu tetangga lama', kamu: 'yang baru pulang kampung', arif: 'an old neighbor who has not seen the learner for years', buka: 'Long time no see! How have you been?' },
+    rasa: { t: 'curhat ke teman', kamu: 'yang sedang bercerita', arif: 'a good listener and close friend', buka: 'Hey, you look a bit tired. How was your day?' },
+    gaul: { t: 'janjian dengan teman', kamu: 'temannya', arif: 'a close friend planning the weekend', buka: 'Hey! Are you free this weekend?' },
+    ielts: { t: 'tes bicara', kamu: 'peserta', arif: 'a calm IELTS Speaking examiner asking short Part 1 questions one at a time', buka: "Hello. Let's talk about your hometown. Where are you from?" },
+  },
+  tulis: {
+    makan: [{ t: 'Makanan favoritmu', awal: ['My favorite food is', 'I like it because', 'I usually eat it with'], contoh: 'My favorite food is fried rice. I like it because it is simple and tasty. I usually eat it with my family at night.' }, { t: 'Sarapanmu hari ini', awal: ['This morning I ate', 'I drank', 'It was'], contoh: 'This morning I ate bread and an egg. I drank a cup of coffee. It was a quick breakfast, but I enjoyed it.' }],
+    kampus: [{ t: 'Kenapa kamu mau belajar lagi', awal: ['I want to study', 'It is important because', 'After that, I want to'], contoh: 'I want to study again. It is important because I want to learn new things. After that, I want to teach other people.' }, { t: 'Cara belajarmu', awal: ['I usually study at', 'First, I', 'It helps me to'], contoh: 'I usually study at night. First, I read my notes. It helps me to remember the lesson.' }],
+    kerja: [{ t: 'Pekerjaanmu', awal: ['I work as', 'Every day I', 'The best part is'], contoh: 'I work as a teacher. Every day I meet many students. The best part is seeing them grow.' }, { t: 'Hari sibuk di tempat kerja', awal: ['Last week I had', 'I had to', 'In the end,'], contoh: 'Last week I had a very busy day. I had to finish three reports. In the end, everything was fine.' }],
+    liburan: [{ t: 'Liburan yang kamu ingat', awal: ['I went to', 'I saw', 'I felt'], contoh: 'I went to the beach last year. I saw a beautiful sunset. I felt calm and happy.' }, { t: 'Tempat yang ingin kamu datangi', awal: ['I want to visit', 'I want to see', 'I will go with'], contoh: 'I want to visit Japan. I want to see the snow. I will go with my family.' }],
+    kota: [{ t: 'Kota tempat tinggalmu', awal: ['I live in', 'There are many', 'I like it because'], contoh: 'I live in a busy city. There are many small shops near my house. I like it because everything is close.' }, { t: 'Perjalanan ke tempat kerja atau kampus', awal: ['I go there by', 'It takes', 'On the way, I'], contoh: 'I go there by train. It takes forty minutes. On the way, I listen to music.' }],
+    kenalan: [{ t: 'Perkenalkan dirimu', awal: ['My name is', 'I live in', 'In my free time, I'], contoh: 'My name is Raka. I live in a small town. In my free time, I play football with my friends.' }, { t: 'Orang yang kamu kagumi', awal: ['I admire', 'He is', 'I want to be like him because'], contoh: 'I admire my father. He is patient and honest. I want to be like him because he never gives up.' }],
+    kampung: [{ t: 'Kampung halamanmu', awal: ['My hometown is', 'When I was a child, I', 'I miss'], contoh: 'My hometown is small and quiet. When I was a child, I played near the river. I miss the fresh air.' }, { t: 'Pulang kampung', awal: ['I go home every', 'My family always', 'We usually'], contoh: 'I go home every year. My family always waits for me. We usually eat together and talk all night.' }],
+    rasa: [{ t: 'Yang membuatmu senang hari ini', awal: ['Today I feel', 'It is because', 'I want to'], contoh: 'Today I feel happy. It is because I finished my work early. I want to rest and call my friend.' }, { t: 'Saat kamu lelah', awal: ['When I am tired, I', 'It helps me', 'After that, I feel'], contoh: 'When I am tired, I take a short walk. It helps me to relax. After that, I feel better.' }],
+    gaul: [{ t: 'Akhir pekanmu', awal: ['On the weekend, I', 'I usually meet', 'We like to'], contoh: 'On the weekend, I wake up late. I usually meet my friends. We like to drink coffee and talk.' }, { t: 'Film atau lagu yang kamu suka', awal: ['I really like', 'It is about', 'It makes me feel'], contoh: 'I really like this movie. It is about a father and his son. It makes me feel warm.' }],
+    ielts: [{ t: 'Keahlian yang ingin kamu pelajari', awal: ['A skill I want to learn is', 'It is useful because', 'I plan to'], contoh: 'A skill I want to learn is public speaking. It is useful because I often meet new people. I plan to practice every week.' }, { t: 'Teknologi dalam hidupmu', awal: ['I use technology to', 'For example,', 'However,'], contoh: 'I use technology to study and work. For example, I read the news on my phone. However, I try not to use it at night.' }],
+  },
+};

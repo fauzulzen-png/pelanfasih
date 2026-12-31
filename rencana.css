@@ -1,0 +1,29 @@
+/* Latihan Hari Ini: tambahan di atas gaya utama, santai.css, dan jalur.css */
+.santai .tanyaR .batang{max-width:none;margin-bottom:18px}
+.santai .tanyaR .sapa h1{margin:0}
+.santai .pilihR{display:grid;gap:10px;margin-bottom:14px}
+.santai .pilihR .ritme{min-height:68px;padding:10px 20px;text-align:left}
+.santai .pilihR .ritme b{font-size:20px}.santai .pilihR .ritme small{display:block;font-size:15px;margin-top:3px}
+.santai .empat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.santai .empat b,.santai .tanyaR .tiga b{font-size:24px}
+.santai #susun{margin:4px 0 10px}
+.santai .jadwalR li{display:flex;gap:12px;align-items:baseline}.santai .jadwalR b{flex:none;width:68px;font-weight:500}
+.santai .btn.utama{max-width:none;display:flex}
+.santai .daftarR{display:grid;gap:8px}
+.santai .barisR,.santai .rujuk .tautR{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:10px 16px;border-radius:18px;background:var(--mintbg);color:var(--ink);text-align:left;font-size:18px;line-height:1.25}
+.santai .barisR svg.i{flex:none;color:var(--minttx)}.santai .barisR span,.santai .rujuk .tautR span{flex:1;min-width:0}
+.santai .barisR small,.santai .rujuk .tautR small{display:block;font-size:15px;color:var(--mut);margin-top:2px}
+.santai .barisR.beres svg.i{width:28px;height:28px;padding:5px;border-radius:50%;background:var(--mint);color:var(--onmint)}
+.santai .noG{flex:none;width:32px;text-align:center;font-weight:500}
+.santai .mingguR{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.santai .mingguR small{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}
+.santai .mingguR i{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--mintbg)}
+.santai .mingguR .ada i{background:var(--mint);color:var(--onmint)}.santai .mingguR .ini i{box-shadow:0 0 0 2px var(--mint)}.santai .mingguR .ini small{color:var(--ink)}
+.santai .mingguR svg.i{width:18px;height:18px}
+.santai .kartuU ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}.santai .kartuU li small{display:block;color:var(--mut);font-size:15px}
+.santai .soalR{padding-top:4vh}
+.santai .kalimatG{font-size:26px;line-height:1.35;text-align:center;margin:0 0 24px}
+.santai .celah{font-weight:500;color:var(--minttx)}
+.santai .ketG{min-height:24px;font-size:17px;line-height:1.4;text-align:center;margin:0 0 12px}
+.santai .soalR .btn:disabled{opacity:.55}.santai .soalR .btn.tepat:disabled{opacity:1;box-shadow:inset 0 0 0 3px var(--mint)}.santai .soalR .btn.meleset{text-decoration:line-through}
+.santai #tulisan{min-height:170px}

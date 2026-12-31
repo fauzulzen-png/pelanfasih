@@ -85,5 +85,5 @@ function koreksi(t) {
   return ket ? { en: rapikan(x), id: ket } : null;
 }
 const ID = /\b(aku|saya|kamu|yang|dan|di|ke|tidak|nggak|enggak|mau|sama|karena|suka|lagi|sudah|belum|itu|ini|makan|kerja|rumah)\b/i;
-return { buat, sah, mulai, arahkan, koreksi, cari, indonesia: t => ID.test(t), jumlah: semua.length + P.length * (1 + N.length), semua, buka, nL: N.length };
+return { buat, sah, mulai, rencana, arahkan, koreksi, cari, indonesia: t => ID.test(t), jumlah: semua.length + P.length * (1 + N.length), semua, buka, nL: N.length };
 })();

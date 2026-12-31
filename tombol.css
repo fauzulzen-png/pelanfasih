@@ -70,3 +70,34 @@ box-shadow:inset 0 3px 5px rgba(0,60,130,.34),inset 0 0 0 2px var(--onb),0 1px 0
 @media(max-width:400px){.santai .kaki{gap:6px}.santai .kaki .kecil{padding:0 9px;gap:4px;font-size:14px}}
 
 .btn.utama span{display:block;text-align:left;line-height:1.1}.btn.utama small{display:block;font-size:15px;margin-top:4px;opacity:.92}
+
+/* ukuran ringkas: tombol tidak mendominasi layar, tetap minimal 44px supaya mudah diketuk */
+.btn,.td .btn{min-height:44px;padding:0 20px;border-radius:22px;font-size:16px;--t:3px}
+.btn.go{--t:4px}
+.btn svg.i{width:19px;height:19px}
+.santai .btn.penuh{display:flex;width:min(100%,270px);margin-inline:auto}
+.santai .mulai{gap:11px}
+.santai .ritme{min-height:46px;padding:7px 14px;--t:3px}
+.santai .pilihR{gap:9px}.santai .pilihR .ritme{min-height:50px;padding:7px 18px}.santai .pilihR .ritme b{font-size:17px}.santai .pilihR .ritme small{font-size:14px;margin-top:1px}
+.santai .empat b,.santai .tanyaR .tiga b{font-size:19px}
+.santai .barisR{min-height:50px;padding:7px 14px;font-size:16px;border-radius:16px}.santai .barisR small{font-size:14px;margin-top:0}
+.santai .rujuk{gap:10px}.santai .rujuk a,.santai .rujuk .tautR{min-height:50px;padding:7px 16px;font-size:16px;--t:3px}.santai .rujuk small{font-size:14px;margin-top:0}
+.santai #pilihL .btn{min-height:44px;padding:6px 16px;font-size:16px}
+.santai summary{min-height:50px;padding-top:9px;padding-bottom:9px}
+a.li,button.li{--t:3px}
+.btn.utama,.ta .btn.utama,.tb .btn.utama,.tc .btn.utama,.td .btn.utama{--t:4px;width:auto;max-width:none;min-height:46px;margin:0;padding:0 18px;border-radius:23px;font-size:17px;gap:9px}
+.santai .btn.utama{width:fit-content;margin:0 auto 18px;padding:7px 26px}
+.btn.utama svg{width:20px;height:20px}.btn.utama small{font-size:14px;margin-top:2px}
+/* beranda: dua tombol sebaris, misi satu baris */
+.duo{display:flex;justify-content:center;gap:10px;width:100%;max-width:460px;padding-bottom:4px}
+.duo .btn.utama{flex:1 1 auto;min-width:0;padding:0 10px}
+.mission{grid-template-columns:auto 1fr auto;max-width:460px;padding:9px 12px 10px!important;border-radius:22px;gap:2px 12px}
+.mission img{width:46px}.mission .t3{font-size:17px;line-height:1.2}.mission .xs{font-size:13px;line-height:1.3}
+.mission .btn{grid-column:auto;margin:0 0 3px;padding:0 14px;font-size:15px}
+.santai .tahap>summary{min-height:56px;padding:9px 16px;font-size:18px}.santai .tahap>summary small{font-size:14px;margin-top:1px}
+.santai .temaS .ritme{min-height:50px}.santai .temaS .ritme b{font-size:16px}
+/* Arif selalu paling besar di antara teman-temannya */
+.geng{max-height:min(300px,56vw)}.geng .tuan{flex:none}
+@media(max-width:400px){.duo{gap:8px}.duo .btn.utama{font-size:15px;padding:0 8px;gap:6px}.duo .btn.utama svg{width:17px;height:17px}}
+.santai .kecil,.santai .rujuk .kecil{min-height:44px}
+.duo .btn.utama:only-child{flex:none;padding:0 26px}
