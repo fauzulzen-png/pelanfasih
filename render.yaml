@@ -1,0 +1,17 @@
+# Render membaca file ini lewat New > Blueprint. Rahasia diisi di layar Render, tidak pernah ditulis di sini.
+services:
+  - type: web
+    name: pelanfasih
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /sehat
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: FAMILY_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true

@@ -1,0 +1,9 @@
+{
+  "name": "pelanfasih",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "22.x" },
+  "scripts": { "start": "node server.mjs" },
+  "dependencies": { "@google/genai": "^3.12.0" }
+}
