@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pasang Pelan-Pelan Fasih</title>
+<meta name="description" content="Belajar Bahasa Inggris buat orang yang pemalu. Pasang di HP, gratis.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#7CC9FF">
+<meta property="og:title" content="Pelan-Pelan Fasih"><meta property="og:description" content="Belajar Bahasa Inggris buat orang yang pemalu."><meta property="og:image" content="https://fauzulzen-png.github.io/pelanfasih/app-512.png">
+<link rel="preload" href="font/dfdec3bb8631.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="app-192.png"><link rel="apple-touch-icon" href="app-192.png">
+<meta name="apple-mobile-web-app-title" content="Fasih">
+<style>
+@font-face{font-family:C;src:url(font/dfdec3bb8631.woff2) format('woff2');font-display:swap}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 18px calc(24px + env(safe-area-inset-bottom));font:18px/1.35 C,system-ui,sans-serif;color:#0b2447;background:#8fd0ff url(img/9c5244aa6d2b.webp) 50% 100%/cover fixed}
+main{width:100%;max-width:400px;padding:26px 22px 22px;border-radius:34px;text-align:center;background:linear-gradient(rgb(255 255 255/.82),rgb(255 255 255/.66));-webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);box-shadow:inset 0 1px 0 #fff,0 24px 50px -16px rgb(8 36 80/.45);animation:naik .6s cubic-bezier(.2,.9,.3,1) both}
+@keyframes naik{from{opacity:0;transform:translateY(24px)}}
+.ikon{width:116px;height:116px;border-radius:27px;box-shadow:0 14px 26px -8px rgb(8 36 80/.5),inset 0 0 0 1px #fff;animation:datang .7s .15s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes datang{from{opacity:0;transform:scale(.6) rotate(-8deg)}}
+h1{margin:16px 0 4px;font-weight:400;font-size:33px;line-height:1;letter-spacing:-.01em}
+p{text-wrap:balance}.ket{color:#34507a}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;margin-top:18px;padding:0 28px;border:0;border-radius:25px;font:inherit;font-size:19px;text-decoration:none;cursor:pointer;color:#fff;background:linear-gradient(#2f97ff,#0062e6);box-shadow:inset 0 1px 0 rgb(255 255 255/.5),0 4px 0 #0049ae,0 12px 20px -6px rgb(0 80 200/.5);transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(4px);box-shadow:inset 0 1px 0 rgb(255 255 255/.5)}
+.btn svg{width:20px;height:20px;fill:currentColor}
+.tipis{min-height:44px;margin:14px 4px 0;padding:0 12px;border:0;background:none;font:inherit;font-size:17px;color:#0056c7;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
+ol{display:grid;gap:9px;margin:18px 0 0;padding:0;list-style:none;text-align:left;counter-reset:n}
+li{display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:17px;background:rgb(255 255 255/.8);counter-increment:n}
+li::before{content:counter(n);flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;background:#0062e6}
+li b{font-weight:400;color:#0056c7}
+:focus-visible{outline:3px solid #ff5c9f;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<img class="ikon" src="app-512.png" alt="Ikon Pelan-Pelan Fasih">
+<h1>Pelan-Pelan Fasih</h1>
+<p class="ket">Belajar Bahasa Inggris buat orang yang pemalu</p>
+<button class="btn" id="pasang" type="button" hidden><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M224 144v64a16 16 0 0 1-16 16H48a16 16 0 0 1-16-16v-64a12 12 0 0 1 24 0v56h144v-56a12 12 0 0 1 24 0Zm-104.500 8.500a12 12 0 0 0 17 0l40-40a12 12 0 0 0-17-17L140 115V32a12 12 0 0 0-24 0v83L96.500 95.500a12 12 0 0 0-17 17Z"/></svg>Pasang aplikasi</button>
+<a class="btn" id="chrome" hidden>Buka di Chrome</a>
+<div id="isi" aria-live="polite"></div>
+<div><a class="tipis" id="buka" href="./">Buka tanpa memasang</a><button class="tipis" id="bagi" type="button" hidden>Bagikan</button></div>
+</main>
+<script>
+(() => {
+  const $ = i => document.getElementById(i), U = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(U) || (/Macintosh/.test(U) && navigator.maxTouchPoints > 1), droid = /Android/.test(U), dalam = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Line\/|; wv\)/.test(U), alamat = location.origin + location.pathname;
+  let minta = null, beres = false;
+  const teks = t => { const p = document.createElement('p'); p.style.marginTop = '16px'; p.textContent = t; $('isi').replaceChildren(p); };
+  const langkah = (...L) => { const o = document.createElement('ol'); for (const x of L) { const l = document.createElement('li'), s = document.createElement('span'); x.split('*').forEach((t, i) => { if (i % 2) { const b = document.createElement('b'); b.textContent = t; s.append(b); } else s.append(t); }); l.append(s); o.append(l); } $('isi').replaceChildren(o); };
+  const selesai = () => { beres = true; $('pasang').hidden = true; teks('Terpasang! Cari ikon Fasih di layar HP kamu.'); $('buka').textContent = 'Buka sekarang'; };
+  const manual = () => ios ? langkah('Ketuk tombol *Bagikan* di Safari', 'Pilih *Tambah ke Layar Utama*', 'Ketuk *Tambah*') : droid ? langkah('Ketuk *titik tiga* di kanan atas Chrome', 'Pilih *Tambahkan ke layar utama*', 'Ketuk *Instal*') : teks('Buka halaman ini di HP, atau pakai Chrome di komputer.');
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); if (beres) return; minta = e; $('isi').replaceChildren(); $('pasang').hidden = false; });
+  addEventListener('appinstalled', selesai);
+  $('pasang').addEventListener('click', async () => { if (!minta) return manual(); const m = minta; minta = null; m.prompt(); const r = await m.userChoice; if (r.outcome === 'accepted') { $('pasang').hidden = true; teks('Sedang dipasang. Tunggu sebentar, lalu lihat layar HP kamu.'); } else { $('pasang').hidden = true; manual(); } });
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) { selesai(); teks('Aplikasinya sudah terpasang.'); }
+  else if (dalam && droid) { $('chrome').hidden = false; $('chrome').href = `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(alamat)};end`; teks('Aplikasi dipasang lewat Chrome.'); }
+  else if (dalam && ios) langkah('Ketuk menu *titik tiga* di pojok', 'Pilih *Buka di Safari*', 'Ikuti petunjuk yang muncul');
+  else if (ios) manual(); else setTimeout(() => { if (!minta && !beres) manual(); }, 2500);
+  if (navigator.share) { $('bagi').hidden = false; $('bagi').addEventListener('click', () => navigator.share({ title: 'Pelan-Pelan Fasih', text: 'Belajar Bahasa Inggris buat orang yang pemalu', url: alamat }).catch(() => {})); }
+})();
+</script>
+</body>
+</html>
