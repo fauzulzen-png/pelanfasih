@@ -950,7 +950,7 @@ function hasilI() {
 document.addEventListener('visibilitychange', () => { if (document.hidden) { batalMic(); diam(); if (layar === 'live' && !sibuk) { statusL('jeda'); rautL('biasa'); } } });
 addEventListener('pagehide', berhenti);
 const HAL = document.body.dataset.halaman;
-if (HAL === 'jalur' || HAL === 'rencana') window.SANTAI = { mulaiR, mulaiAI, catatR, rekam, berhenti, tulisSesi: tulis, SERI, SR, lihatB, campur, barisFrasa, rumah: f => { pulang = f; }, tersimpan: () => rapiSesi(baca('sesi', null)), lanjut: s => { sesi = s; layarL(); }, h, ic, pesan, str, larik, S, urai, polos, Galat, galat, mintaAI, siapAI, bunyi, tombolSimpan, tombolIkon, judul, pasangLayar, pengaturan, frasa, adaFrasa, tulis, LEVEL };
+if (HAL === 'jalur' || HAL === 'rencana' || HAL === 'kartu') window.SANTAI = { mulaiR, mulaiAI, catatR, rekam, berhenti, tulisSesi: tulis, SERI, SR, lihatB, campur, barisFrasa, rumah: f => { pulang = f; }, tersimpan: () => rapiSesi(baca('sesi', null)), lanjut: s => { sesi = s; layarL(); }, h, ic, pesan, str, larik, S, urai, polos, Galat, galat, mintaAI, siapAI, bunyi, tombolSimpan, tombolIkon, judul, pasangLayar, pengaturan, frasa, adaFrasa, tulis, LEVEL };
 else {
   const tuju = location.hash.slice(1);
   if (MODE[tuju]) A.mode = tuju;
