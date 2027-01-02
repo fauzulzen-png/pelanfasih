@@ -181,15 +181,15 @@ function jumlah(w) {
 const soalJumlah = () => { const b = satu(BENDA), h = b[2]; return Math.random() < .5 ? { q: `How ____ ${b[1]} do you need?`, b: h ? 'many' : 'much', s: [h ? 'much' : 'many', 'a few'], k: `${besar(b[3])} ${h ? 'bisa dihitung, pakai many' : 'tidak dihitung, pakai much'}.` } : { q: `I only have ____ ${b[1]}.`, b: h ? 'a few' : 'a little', s: [h ? 'a little' : 'a few', h ? 'much' : 'many'], k: `${besar(b[3])} ${h ? 'bisa dihitung, pakai a few' : 'tidak dihitung, pakai a little'}.` }; };
 
 return { acak, el, daftar: [
-  { id: 'mesin', t: 'Mesin 12 Tenses', d: 'Rakit kalimat apa saja', i: '12', gambar: mesin, soal: soalMesin },
-  { id: 'subjek', t: 'Pasangan Subjek', d: 'am, do, has, my, me', i: 'I am', gambar: subjek, soal: soalSubjek },
-  { id: 'rel', t: 'Rel Kalimat', d: 'Urutan kata yang pas', i: '1 2 3', gambar: rel, soal: soalRel },
-  { id: 'artikel', t: 'Pohon a, an, the', d: 'Jawab ya atau tidak', i: 'a, an', gambar: pohon, soal: soalArtikel },
-  { id: 'letak', t: 'Peta Letak', d: 'in, on, under, behind', i: 'in', gambar: letak, soal: soalLetak },
-  { id: 'waktu', t: 'Corong Waktu', d: 'in, on, at', i: 'at 7', gambar: corong, soal: soalWaktu },
-  { id: 'verba', t: 'V1 V2 V3', d: '33 kata tak beraturan', i: 'V3', gambar: verba, soal: soalVerba },
-  { id: 'modal', t: 'Meter Modal', d: 'could, should, must', i: 'must', gambar: modal, soal: soalModal },
-  { id: 'banding', t: 'Tangga Banding', d: 'tall, taller, tallest', i: '-est', gambar: banding, soal: soalBanding },
-  { id: 'jumlah', t: 'Timbangan Jumlah', d: 'much, many, a few', i: 'many', gambar: jumlah, soal: soalJumlah },
+  { id: 'mesin', t: 'Mesin 12 Tenses', d: 'Rakit kalimat apa saja', i: '6f1d453e9d97', gambar: mesin, soal: soalMesin },
+  { id: 'subjek', t: 'Pasangan Subjek', d: 'am, do, has, my, me', i: 'ef4514923635', gambar: subjek, soal: soalSubjek },
+  { id: 'rel', t: 'Rel Kalimat', d: 'Urutan kata yang pas', i: '82694fc0b520', gambar: rel, soal: soalRel },
+  { id: 'artikel', t: 'Pohon a, an, the', d: 'Jawab ya atau tidak', i: 'f0430ab9fda8', gambar: pohon, soal: soalArtikel },
+  { id: 'letak', t: 'Peta Letak', d: 'in, on, under, behind', i: '119b6d6729e3', gambar: letak, soal: soalLetak },
+  { id: 'waktu', t: 'Corong Waktu', d: 'in, on, at', i: '5e3675fbed0f', gambar: corong, soal: soalWaktu },
+  { id: 'verba', t: 'V1 V2 V3', d: '33 kata tak beraturan', i: '6c1c318f1054', gambar: verba, soal: soalVerba },
+  { id: 'modal', t: 'Meter Modal', d: 'could, should, must', i: '5acd82072449', gambar: modal, soal: soalModal },
+  { id: 'banding', t: 'Tangga Banding', d: 'tall, taller, tallest', i: 'a9f24956bbdb', gambar: banding, soal: soalBanding },
+  { id: 'jumlah', t: 'Timbangan Jumlah', d: 'much, many, a few', i: 'caf94bcc550e', gambar: jumlah, soal: soalJumlah },
 ], uji: { SUBJ, KERJA, MASA, BENTUK, kalimat, artiK, VERBA } };
 })();

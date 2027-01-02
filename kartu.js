@@ -20,9 +20,9 @@ const terkumpul = d => P.reduce((n, e) => n + Math.min(e.k.length, +obj(d.e[e.id
 /* ---------- halaman depan: dua tab ---------- */
 function utama(t) {
   const d = baca();
-  pasangLayar('kartu', [h('a', { class: 'ib', href: './', 'aria-label': 'Kembali ke Pelan-Pelan Fasih' }, ic('arrow-left')), judul('Kartu dan Bagan', 'Istilah baru dan grammar bergambar')],
+  pasangLayar('kartu', [h('a', { class: 'ib', href: './', 'aria-label': 'Kembali ke Pelan-Pelan Fasih' }, ic('arrow-left')), judul('Materi', 'Istilah baru dan grammar bergambar')],
     h('div', { class: 'isi', id: 'utamaK' },
-      h('div', { class: 'tabK', role: 'group', 'aria-label': 'Pilih bagian', 'data-t': t }, h('i', {}), [['kartu', 'Kartu Istilah'], ['bagan', 'Bagan Grammar']].map(([v, n]) => h('button', { type: 'button', 'aria-pressed': String(t === v), onclick: () => pergi('#' + v) }, n))),
+      h('div', { class: 'tabK', role: 'group', 'aria-label': 'Pilih bagian', 'data-t': t }, h('i', {}), [['kartu', 'Istilah'], ['bagan', 'Grammar']].map(([v, n]) => h('button', { type: 'button', 'aria-pressed': String(t === v), onclick: () => pergi('#' + v) }, n))),
       t === 'kartu' ? depanKartu(d) : depanBagan(d)));
 }
 function depanKartu(d) {
@@ -36,19 +36,19 @@ function depanKartu(d) {
 function depanBagan(d) {
   return h('div', {},
     hud('meja', h('img', { src: foto('a3'), alt: '' }), h('div', {}, h('p', { class: 'labelK' }, '10 bagan, bisa disentuh semua'), h('h2', {}, 'Sentuh, lihat polanya'), h('button', { type: 'button', class: 'btn go', id: 'lanjutB', onclick: () => pergi('#bagan-mesin') }, ic('play'), 'Mesin Tenses'))),
-    h('div', { class: 'rakK rakB' }, B.daftar.map((x, j) => { const g = obj(d.g[x.id]); return h('button', { type: 'button', class: 'ediK', 'data-bagan': x.id, style: `--n:${j % 8}`, onclick: () => pergi('#bagan-' + x.id) }, h('small', {}, nomor(j + 1)), h('span', { class: 'ikonB' }, x.i), h('b', {}, x.t), h('small', { class: 'ketE' }, g.p ? `${g.p} jawaban pas` : x.d)); })),
+    h('div', { class: 'rakK rakB' }, B.daftar.map((x, j) => { const g = obj(d.g[x.id]); return h('button', { type: 'button', class: 'ediK', 'data-bagan': x.id, style: `--n:${j % 8}`, onclick: () => pergi('#bagan-' + x.id) }, h('small', {}, nomor(j + 1)), h('img', { src: `img/${x.i}.webp`, alt: '' }), h('b', {}, x.t), h('small', { class: 'ketE' }, g.p ? `${g.p} jawaban pas` : x.d)); })),
     h('div', { class: 'rujuk' }, h('a', { href: 'rencana.html' }, h('span', {}, '28 pola grammar', h('small', {}, 'Soal per pola di Latihan Hari Ini')), ic('chevron-right'))));
 }
 
 /* ---------- satu edisi: sampul lalu enam kartu yang digeser ---------- */
 function edisi(e) {
-  const no = P.indexOf(e), m = obj(baca().e[e.id]), rel = h('div', { class: 'relK', tabindex: '0', role: 'group', 'aria-label': `Kartu ${e.t}. Geser ke samping.` }), titik = h('div', { class: 'titikK', 'aria-hidden': 'true' }, Array.from({ length: 7 }, () => h('i', {})));
+  const no = P.indexOf(e), m = obj(baca().e[e.id]), rel = h('div', { class: 'relK', tabindex: '0', role: 'group', 'aria-label': `Istilah ${e.t}. Geser ke samping.` }), titik = h('div', { class: 'titikK', 'aria-hidden': 'true' }, Array.from({ length: 7 }, () => h('i', {})));
   let kini = -1;
   const ke = n => rel.scrollTo({ left: n * rel.clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
-  const mundur = tombolIkon('arrow-left', 'Kartu sebelumnya', () => ke(kini - 1)), maju = h('button', { type: 'button', class: 'btn go', id: 'majuK', onclick: () => kini >= 6 ? kuisEdisi(e) : ke(kini + 1) });
-  const tanda = n => { if (n === kini || n < 0 || n > 6) return; kini = n; [...rel.children].forEach((x, i) => { x.classList.toggle('tampil', i === n); x.inert = i !== n; }); [...titik.children].forEach((x, i) => x.classList.toggle('on', i <= n)); mundur.disabled = !n; maju.replaceChildren(n ? n === 6 ? 'Kuis, yuk' : 'Geser' : 'Buka kartunya', ic(n === 6 ? 'play' : 'chevron-right')); if (n) simpan(d => { d.e[e.id] = { ...obj(d.e[e.id]), i: n }; }); };
+  const mundur = tombolIkon('arrow-left', 'Istilah sebelumnya', () => ke(kini - 1)), maju = h('button', { type: 'button', class: 'btn go', id: 'majuK', onclick: () => kini >= 6 ? kuisEdisi(e) : ke(kini + 1) });
+  const tanda = n => { if (n === kini || n < 0 || n > 6) return; kini = n; [...rel.children].forEach((x, i) => { x.classList.toggle('tampil', i === n); x.inert = i !== n; }); [...titik.children].forEach((x, i) => x.classList.toggle('on', i <= n)); mundur.disabled = !n; maju.replaceChildren(n ? n === 6 ? 'Kuis, yuk' : 'Geser' : 'Buka', ic(n === 6 ? 'play' : 'chevron-right')); if (n) simpan(d => { d.e[e.id] = { ...obj(d.e[e.id]), i: n }; }); };
   rel.append(h('article', { class: 'halK sampul' }, hud('', h('p', { class: 'labelK' }, `Edisi ${nomor(no + 1)}`), h('h2', {}, e.t), h('p', { class: 'redup' }, e.d), h('div', { class: 'tokoh' }, h('i', { class: 'cincin' }), h('i', { class: 'cincin dua' }), h('img', { src: foto(e.g), alt: '' })), h('p', { class: 'redup' }, '6 istilah, lalu kuis singkat'))),
-    ...e.k.map((k, i) => h('article', { class: 'halK', 'aria-label': `Kartu ${i + 1}: ${k.en}` }, hud('kartuI', h('div', { class: 'barisL' }, h('span', { class: 'labelK' }, `Kartu ${i + 1} · ${k.jenis}`), tombolSimpan({ en: k.en, id: k.arti })),
+    ...e.k.map((k, i) => h('article', { class: 'halK', 'aria-label': `Istilah ${i + 1}: ${k.en}` }, hud('kartuI', h('div', { class: 'barisL' }, h('span', { class: 'labelK' }, `Istilah ${i + 1} · ${k.jenis}`), tombolSimpan({ en: k.en, id: k.arti })),
       h('h2', { lang: 'en' }, k.en), h('p', { class: 'pilA' }, k.arti),
       h('div', { class: 'contohK' }, k.x.map(([a, b]) => h('p', {}, h('span', { lang: 'en' }, sorot(a)), h('small', {}, b)))),
       h('div', { class: 'kakiK' }, h('p', { class: 'tipK' }, ic('lightbulb'), h('span', {}, k.tip)), h('img', { src: foto(SAMPING[(no * 5 + i) % SAMPING.length]), alt: '' }))))));
